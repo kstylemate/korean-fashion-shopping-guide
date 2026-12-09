@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kstylemate App</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #231b2e;
+      --lav: #efedf8;
+      --lav-2: #e4e0f5;
+      --accent: #5b3df5;
+      --accent-soft: #f2efff;
+      --bg: #ffffff;
+      --surface: #f8f7fc;
+      --sub: #575066;
+      --muted: #847d96;
+      --line: rgba(35, 27, 46, 0.1);
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --font: "Pretendard Variable", Pretendard, "Noto Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; font-family: var(--font); background: #e8e5f3; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    button, input { font-family: inherit; }
+
+    /* PC에서는 스마트폰 프레임 중앙 배치, 모바일에서는 전체 화면 */
+    .device-stage {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 414px;
+      height: min(850px, 94dvh);
+      background: var(--bg);
+      border-radius: 38px;
+      box-shadow: 0 30px 70px rgba(35, 27, 46, 0.22), 0 0 0 8px #1b1524;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 520px) {
+      .device-stage { padding: 0; }
+      .app-shell { max-width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+
+    /* 0. 앱 스플래시 화면 */
+    .splash-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--lav);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .splash-overlay.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .splash-logo { max-width: 240px; max-height: 120px; width: auto; height: auto; object-fit: contain; animation: popIn .7s cubic-bezier(.16,1,.3,1); }
+    .splash-fallback { display: none; font-size: 32px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); }
+
+    /* 상단 앱 바 */
+    .app-header {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .app-brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .app-logo-img { height: 26px; width: auto; max-width: 112px; object-fit: contain; display: block; mix-blend-mode: multiply; }
+    .app-logo-text { display: none; font-size: 17px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .area-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--lav);
+      border: 1px solid rgba(91, 61, 245, 0.18);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* 메인 스크롤 뷰포트 */
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      position: relative;
+      scroll-behavior: smooth;
+    }
+    .app-body::-webkit-scrollbar { display: none; }
+
+    .tab-view { display: none; padding-bottom: 24px; min-height: 100%; }
+    .tab-view.active { display: block; animation: tabFade .25s ease; }
+
+    /* TAB 1: 탐색(홈) */
+    .search-hero {
+      background: #fff;
+      padding: 14px 16px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 0 12px;
+      min-height: 46px;
+      transition: border-color .2s;
+    }
+    .search-bar-wrap:focus-within { border-color: var(--accent); background: #fff; }
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+    .clear-btn { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; display: none; padding: 4px; }
+
+    /* 가로 스크롤 스타일 칩 */
+    .h-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 12px 16px 4px;
+      margin: 0 -16px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .style-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .style-chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* 예산 & 시간 퀵 필터 바 */
+    .filter-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 0;
+      margin: 0 -16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--lav);
+      border: none;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* 오늘의 추천 코스 배너 카드 */
+    .section-wrap { padding: 18px 16px 6px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sec-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .sec-link { font-size: 12.5px; font-weight: 700; color: var(--accent); background: none; border: none; cursor: pointer; }
+
+    .route-hero-card {
+      background: linear-gradient(140deg, #231b2e 0%, #3a2a54 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(35, 27, 46, 0.16);
+    }
+    .rh-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .rh-title { font-size: 18px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
+    .rh-meta { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); margin-bottom: 14px; }
+    .rh-actions { display: flex; gap: 8px; }
+    .btn-white-pill {
+      flex: 1;
+      min-height: 40px;
+      border: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-glass-pill {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 매장 피드 카드 */
+    .store-feed { display: flex; flex-direction: column; gap: 12px; }
+    .app-store-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .2s ease;
+    }
+    .app-store-card:active { transform: scale(0.985); }
+    .store-thumb {
+      width: 62px;
+      height: 72px;
+      border-radius: 12px;
+      background: var(--lav);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 11px;
+      gap: 4px;
+    }
+    .store-info { flex: 1; min-width: 0; }
+    .store-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .store-cat-tag { font-size: 11px; font-weight: 700; color: var(--accent); }
+    .heart-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px;
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .heart-btn.saved { color: #e11d48; transform: scale(1.15); }
+    .store-card-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .store-card-desc { font-size: 12.5px; color: var(--sub); line-height: 1.45; margin-bottom: 8px; }
+    .store-tags-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .meta-pill { background: var(--surface); padding: 3px 8px; border-radius: 6px; color: var(--sub); }
+
+    /* TAB 2: 지도 & 라이브 내비게이션 코스 */
+    .map-tab-wrap { display: flex; flex-direction: column; height: 100%; }
+    .live-map-box {
+      position: relative;
+      height: 270px;
+      background: var(--lav);
+      flex-shrink: 0;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+    .map-svg { width: 100%; height: 100%; display: block; }
+    .route-animated { stroke-dasharray: 8 6; animation: dashMove 1.4s linear infinite; }
+    .map-pin { cursor: pointer; transition: transform .25s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
+    .map-pin.active { transform: scale(1.25); }
+    .pin-pulse { animation: pinRadar 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+    .map-top-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .map-badge {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(35, 27, 46, 0.1);
+    }
+
+    .route-sheet {
+      flex: 1;
+      background: #fff;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      margin-top: -16px;
+      position: relative;
+      z-index: 4;
+      padding: 14px 16px 24px;
+      box-shadow: 0 -8px 24px rgba(35, 27, 46, 0.06);
+    }
+    .sheet-handle { width: 38px; height: 4px; background: var(--line); border-radius: 999px; margin: 0 auto 12px; }
+
+    .nav-status-bar {
+      background: var(--accent-soft);
+      border: 1px solid rgba(91, 61, 245, 0.2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-status-text strong { display: block; font-size: 13.5px; color: var(--ink); }
+    .nav-status-text span { font-size: 12px; color: var(--sub); }
+    .btn-step-action {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .route-stop-list { display: flex; flex-direction: column; gap: 10px; }
+    .route-stop-item {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .route-stop-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .route-stop-item.done { opacity: 0.6; background: var(--surface); }
+    .stop-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .route-stop-item.active .stop-circle { background: var(--accent); }
+    .route-stop-item.done .stop-circle { background: var(--green); }
+
+    /* TAB 3: 쿠폰 지갑 */
+    .wallet-header { background: #fff; padding: 16px; border-bottom: 1px solid var(--line); }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); padding: 4px; border-radius: 12px; margin-top: 12px; }
+    .seg-btn { border: none; background: transparent; padding: 8px; font-size: 13px; font-weight: 700; color: var(--sub); border-radius: 9px; cursor: pointer; }
+    .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(35, 27, 46, 0.08); }
+
+    .coupon-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .coupon-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .coupon-card.used { opacity: 0.58; }
+    .coupon-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .coupon-discount { font-size: 19px; font-weight: 800; color: var(--accent); }
+    .coupon-place { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .coupon-note { font-size: 12px; color: var(--sub); margin-bottom: 12px; }
+    .btn-use-coupon { width: 100%; min-height: 40px; border: none; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+
+    /* TAB 4: 저장 / 내 여행 */
+    .saved-pad { padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+    .saved-empty { background: #fff; border: 1px dashed var(--line); border-radius: 16px; padding: 26px 16px; text-align: center; font-size: 13px; color: var(--muted); }
+    .setting-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; font-weight: 600; cursor: pointer; background: #fff; width: 100%; border-left: none; border-right: none; border-top: none; text-align: left; }
+    .setting-row:last-child { border-bottom: none; }
+
+    /* 하단 탭 내비게이션 */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 30;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      padding: 4px 0;
+      transition: color .2s;
+    }
+    .tab-btn.active { color: var(--ink); font-weight: 800; }
+    .tab-btn.active svg { stroke: var(--accent); }
+    .tab-badge {
+      position: absolute;
+      top: 0;
+      right: 22%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .tab-badge.show { display: inline-flex; }
+
+    /* 바텀 시트 (필터, 매장 상세, QR 쿠폰, 언어 선택) */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 18, 34, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 12px 20px 26px;
+      max-height: 78%;
+      overflow-y: auto;
+      z-index: 85;
+      transform: translateY(105%);
+      transition: transform .32s cubic-bezier(.16, 1, .3, 1);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+    .sheet-opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .sheet-opt-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+    .sheet-lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* 토스트 알림 */
+    .toast {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes dashMove { to { stroke-dashoffset: -28; } }
+    @keyframes pinRadar { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.1); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="device-stage">
+    <div class="app-shell">
+      <!-- 0. 앱 스플래시 -->
+      <div id="splashOverlay" class="splash-overlay" onclick="hideSplash()">
+        <img src="logo.png" class="splash-logo" alt="Kstylemate" onerror="this.style.display='none'; document.getElementById('splashFallback').style.display='block';" />
+        <span id="splashFallback" class="splash-fallback">Kstylemate</span>
+      </div>
+
+      <!-- 상단 앱 바 -->
+      <header class="app-header">
+        <button type="button" class="app-brand-btn" onclick="switchTab('explore')">
+          <img src="logo.png" class="app-logo-img" alt="Kstylemate" onerror="this.style.display='none'; document.getElementById('headerFallback').style.display='block';" />
+          <span id="headerFallback" class="app-logo-text">Kstylemate</span>
+        </button>
+
+        <div class="header-actions">
+          <button type="button" class="area-chip" onclick="openAreaSheet()">
+            <span>📍</span>
+            <span id="headerAreaText">Seongsu</span>
+            <span style="font-size:9px;">▾</span>
+          </button>
+          <button type="button" class="lang-chip" onclick="openLangSheet()">
+            <span>🌐</span>
+            <span id="headerLangCode">EN</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 앱 본문 -->
+      <main class="app-body" id="appBody">
+        <!-- TAB 1: 탐색(Home) -->
+        <section id="tab-explore" class="tab-view active">
+          <div class="search-hero">
+            <div class="search-bar-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#847d96" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="styleSearchInput" class="search-input" type="text" placeholder="Type style or items (e.g. leather jacket)" oninput="onSearchType()" />
+              <button id="clearSearchBtn" class="clear-btn" type="button" onclick="clearSearch()">✕</button>
+            </div>
+
+            <div class="h-scroll" id="styleChipRow"></div>
+
+            <div class="filter-strip">
+              <button type="button" class="filter-pill" onclick="openAreaSheet()">
+                <span>📍</span><span id="pillAreaText">Seongsu</span><span>▾</span>
+              </button>
+              <button type="button" class="filter-pill" onclick="openBudgetSheet()">
+                <span>💳</span><span id="pillBudgetText"></span><span>▾</span>
+              </button>
+              <button type="button" class="filter-pill" onclick="openTimeSheet()">
+                <span>⏱️</span><span id="pillTimeText"></span><span>▾</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-wrap">
+            <!-- 맞춤 코스 바로가기 카드 -->
+            <div class="route-hero-card">
+              <span class="rh-badge" id="routeHeroBadge"></span>
+              <div class="rh-title" id="routeHeroTitle"></div>
+              <div class="rh-meta" id="routeHeroMeta"></div>
+              <div class="rh-actions">
+                <button type="button" class="btn-white-pill" onclick="switchTab('map')" id="btnOpenMapRoute"></button>
+                <button type="button" class="btn-glass-pill" onclick="saveCurrentRoute()" id="btnSaveRoute"></button>
+              </div>
+            </div>
+
+            <!-- 추천 매장 리스트 -->
+            <div class="sec-head">
+              <h2 class="sec-title" id="feedHeading"></h2>
+              <button type="button" class="sec-link" onclick="switchTab('map')" id="feedMapLink"></button>
+            </div>
+            <div class="store-feed" id="storeFeed"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: 지도 & 라이브 코스 -->
+        <section id="tab-map" class="tab-view">
+          <div class="map-tab-wrap">
+            <div class="live-map-box">
+              <div class="map-top-overlay">
+                <button type="button" class="map-badge" style="border:none; cursor:pointer;" onclick="openAreaSheet()" id="mapAreaPill"></button>
+                <span class="map-badge" id="mapDurationPill"></span>
+              </div>
+              <svg class="map-svg" viewBox="0 0 414 270" xmlns="http://www.w3.org/2000/svg">
+                <rect width="414" height="270" fill="#EFEDF8" />
+                <path d="M0 78 H414 M0 178 H414 M96 0 V270 M214 0 V270 M326 0 V270" stroke="#E2DCF5" stroke-width="8" />
+                <path d="M20 250 Q 207 205 405 232" stroke="#D5CCF2" stroke-width="14" fill="none" stroke-linecap="round" />
+                <path id="appRouteBase" d="" stroke="#C4B6FA" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="appRouteAnim" class="route-animated" d="" stroke="#5B3DF5" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                <g id="appMapPins"></g>
+              </svg>
+            </div>
+
+            <div class="route-sheet">
+              <div class="sheet-handle"></div>
+              <div class="nav-status-bar">
+                <div class="nav-status-text">
+                  <strong id="liveNavTitle"></strong>
+                  <span id="liveNavSub"></span>
+                </div>
+                <button type="button" class="btn-step-action" id="liveNavBtn" onclick="advanceRouteStep()"></button>
+              </div>
+              <div class="route-stop-list" id="routeStopList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: 쿠폰 지갑 -->
+        <section id="tab-coupons" class="tab-view">
+          <div class="wallet-header">
+            <h2 class="sec-title" id="walletTitle"></h2>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="segAvail" onclick="setCouponFilter('avail')"></button>
+              <button type="button" class="seg-btn" id="segUsed" onclick="setCouponFilter('used')"></button>
+            </div>
+          </div>
+          <div class="coupon-list" id="couponList"></div>
+        </section>
+
+        <!-- TAB 4: 저장 / 내 여행 -->
+        <section id="tab-saved" class="tab-view">
+          <div class="saved-pad">
+            <div>
+              <div class="sec-head"><h2 class="sec-title" id="savedStoresTitle"></h2></div>
+              <div id="savedStoresList" class="store-feed"></div>
+            </div>
+
+            <div>
+              <div class="sec-head"><h2 class="sec-title" id="savedRoutesTitle"></h2></div>
+              <div id="savedRoutesList" class="store-feed"></div>
+            </div>
+
+            <div>
+              <div class="sec-head"><h2 class="sec-title" id="settingsTitle"></h2></div>
+              <div class="setting-card">
+                <button type="button" class="setting-row" onclick="openLangSheet()">
+                  <span id="setLangLabel"></span>
+                  <span id="setLangVal" style="color:var(--accent);">EN ▾</span>
+                </button>
+                <button type="button" class="setting-row" onclick="requestGpsFromApp()">
+                  <span id="setGpsLabel"></span>
+                  <span id="setGpsVal" style="color:var(--accent);">GPS ▾</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 하단 앱 탭 바 -->
+      <nav class="bottom-nav" aria-label="App navigation">
+        <button type="button" class="tab-btn active" data-tab="explore" onclick="switchTab('explore')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span id="navExploreTxt">Explore</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="map" onclick="switchTab('map')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span id="navMapTxt">Route</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="coupons" onclick="switchTab('coupons')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+          <span id="navCouponsTxt">Coupons</span>
+          <span class="tab-badge show" id="couponBadge">3</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="saved" onclick="switchTab('saved')">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="navSavedTxt">Saved</span>
+          <span class="tab-badge" id="savedBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- 공용 바텀 시트 & 토스트 -->
+      <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+      <div id="bottomSheet" class="bottom-sheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle"></div>
+        <div id="sheetBody"></div>
+      </div>
+      <div id="appToast" class="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    const LANGUAGES = [
+      { code: 'en', label: 'English', short: 'EN' },
+      { code: 'ko', label: '한국어', short: 'KO' },
+      { code: 'zh-CN', label: '简体中文', short: '简中' },
+      { code: 'zh-TW', label: '繁體中文', short: '繁中' },
+      { code: 'zh-HK', label: '廣東話', short: '粵語' },
+      { code: 'ja', label: '日本語', short: 'JP' },
+      { code: 'mn', label: 'Монгол', short: 'MN' },
+      { code: 'ru', label: 'Русский', short: 'RU' },
+      { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
+      { code: 'th', label: 'ภาษาไทย', short: 'TH' },
+      { code: 'tl', label: 'Filipino', short: 'PH' },
+      { code: 'id', label: 'Bahasa Indonesia', short: 'ID' },
+      { code: 'fr', label: 'Français', short: 'FR' },
+      { code: 'es', label: 'Español', short: 'ES' },
+      { code: 'tr', label: 'Türkçe', short: 'TR' },
+      { code: 'it', label: 'Italiano', short: 'IT' },
+      { code: 'de', label: 'Deutsch', short: 'DE' },
+      { code: 'pl', label: 'Polski', short: 'PL' }
+    ];
+
+    const APP_I18N = {
+      en: {
+        tabs: ['Explore', 'Route', 'Coupons', 'Saved'],
+        searchPh: 'Type style or item (e.g. leather jacket)',
+        todayBadge: 'TODAY’S SEOUL ROUTE', openMap: 'Open Map Route', saveRoute: 'Save',
+        feedHead: 'Recommended Stores', viewMap: 'View on map →',
+        startNav: 'Start Route', nextStop: 'Arrived · Next →', finishNav: 'Course Complete ✓',
+        movingTo: 'Heading to Stop', readyNav: 'Ready to walk this route',
+        wallet: 'Coupon Wallet', avail: 'Available', used: 'Used',
+        useCoupon: 'Show Pass & Code', markUsed: 'Mark as Used', usedDone: 'Used', copy: 'Copy',
+        savedStores: 'Saved Stores', savedRoutes: 'Saved Courses', emptySaved: 'Tap ♡ on stores or save a route to view them here.',
+        settings: 'Preferences', langLbl: 'App Language', gpsLbl: 'Update Current Location',
+        pickArea: 'Select Area', useGps: '📍 Use Current Location (GPS)', pickBudget: 'Shopping Budget', pickTime: 'Available Time', pickLang: 'Choose Language',
+        addCoupon: 'Claim Store Coupon', detailRoute: 'View on Route Map',
+        toastSaved: 'Saved to your list', toastRemoved: 'Removed from saved', toastRouteSaved: 'Route saved!', toastCopied: 'Code copied!', toastCoupon: 'Coupon added to Wallet', toastDone: 'Great! Enjoy your Seoul haul.',
+        gpsOk: 'Matched nearest area:', gpsOut: 'Outside Seoul — set to:', gpsNo: 'GPS declined. Pick an area.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Bags & Acc', outdoor: 'Outdoor', feminine: 'Soft Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['Under $35', '$35–$110', '$110–$220', '$220–$360', '$360–$730', '$730+'],
+        tm: ['~1 hr', '2–3 hrs', '4–5 hrs', '6+ hrs'],
+        walk: 'min walk', stop: 'Stop', min: 'm', off: '10% Welcome Perk (Preview)',
+        spots: {
+          street: ['Street Flagship Hub', 'Oversized hoodies, wide denim & Korean street brands', 'Sneaker & Casual Loft', 'Daily sneakers & relaxed jackets along your walk', 'Indie Street Select', 'Graphic tees, caps & emerging youth labels'],
+          minimal: ['Contemporary Showroom', 'Structured blazers, slacks & neutral knits', 'Daily Basic Store', 'Clean shirts & coats easy to compare by budget', 'Minimal Leather Goods', 'Structured totes & belts finishing the look'],
+          vintage: ['Vintage Archive Loft', 'Curated 90s jackets, denim & unique pieces', 'Indie Rework Boutique', 'Small-batch labels & vintage outerwear', 'Retro Select Corner', 'Retro shirts, bags & vintage eyewear'],
+          acc: ['Eyewear & Object Space', 'Korean sunglasses & sculptural accessories', 'Local Bag Workshop', 'Daily crossbody bags & small leather goods', 'Silver Jewelry Studio', 'Handcrafted rings & travel-ready gifts'],
+          outdoor: ['Outdoor Flagship', 'Windproof jackets & light thermal layers', 'Urban Techwear Select', 'Water-repellent pants & trail sneakers', 'Active Gear Corner', 'Durable packs & functional travel caps'],
+          feminine: ['Soft Daily Boutique', 'Fine knits, cardigans & gentle daily outfits', 'Dress & Coat Showroom', 'Seasonal coats & Korean designer wear', 'Jewelry & Scarf Stop', 'Delicate earrings, scarves & mini bags']
+        }
+      },
+      ko: {
+        tabs: ['탐색', '지도·코스', '쿠폰', '저장'],
+        searchPh: '찾는 스타일이나 아이템 입력 (예: 가죽자켓)',
+        todayBadge: '오늘의 서울 추천 코스', openMap: '지도에서 코스 시작', saveRoute: '저장',
+        feedHead: '취향 맞춤 추천 매장', viewMap: '지도로 보기 →',
+        startNav: '코스 시작', nextStop: '도착 · 다음 →', finishNav: '완주 완료 ✓',
+        movingTo: '이동 중 · 코스', readyNav: '추천 순서대로 바로 걸어보세요',
+        wallet: '내 쿠폰 지갑', avail: '사용 가능', used: '사용 완료',
+        useCoupon: '쿠폰 패스 열기', markUsed: '사용 완료 처리', usedDone: '사용 완료', copy: '복사',
+        savedStores: '찜한 매장', savedRoutes: '저장한 코스', emptySaved: '매장의 ♡를 누르거나 코스를 저장하면 이곳에 모입니다.',
+        settings: '앱 설정', langLbl: '앱 언어', gpsLbl: '현재 위치 다시 찾기',
+        pickArea: '쇼핑 지역 선택', useGps: '📍 내 현재 위치로 찾기 (위치 동의)', pickBudget: '쇼핑 예산 선택', pickTime: '쇼핑 가능 시간', pickLang: '언어 선택',
+        addCoupon: '매장 할인 쿠폰 받기', detailRoute: '지도 코스에서 보기',
+        toastSaved: '찜 목록에 저장했어요', toastRemoved: '저장을 해제했어요', toastRouteSaved: '내 코스에 저장했어요!', toastCopied: '쿠폰 코드가 복사되었어요', toastCoupon: '쿠폰 지갑에 담겼어요', toastDone: '서울 쇼핑 코스를 모두 완주했어요!',
+        gpsOk: '가장 가까운 지역으로 설정됨:', gpsOut: '서울 외 지역 · 기본 지역:', gpsNo: '위치 권한이 거부되어 지역을 직접 골라주세요.',
+        st: { street: '스트릿', minimal: '미니멀', vintage: '빈티지', acc: '가방·잡화', outdoor: '아웃도어', feminine: '페미닌' },
+        ds: { seongdong: '성수', mapo: '홍대·연남', jung: '명동·을지로', gangnam: '가로수길', yongsan: '한남·이태원', jongno: '익선·삼청' },
+        bd: ['5만 원 이하', '5만~15만 원', '15만~30만 원', '30만~50만 원', '50만~100만 원', '100만 원 이상'],
+        tm: ['1시간 이내', '2~3시간', '4~5시간', '6시간 이상'],
+        walk: '분 도보', stop: '코스', min: '분', off: '10% 시범 할인 패스 (예시)',
+        spots: {
+          street: ['스트릿 플래그십 존', '후드, 와이드 데님, 그래픽 티셔츠 중심 매장', '스니커즈 · 캐주얼 스팟', '도보 이동 중 들르기 좋은 운동화와 캐주얼 아우터', '인디 스트릿 편집샵', '모자, 오버핏 상의와 국내 스트릿 브랜드'],
+          minimal: ['컨템포러리 쇼룸', '자켓, 슬랙스, 뉴트럴 톤 니트 중심 매장', '데일리 베이직 스토어', '예산에 맞춰 셔츠와 기본 아우터를 비교하는 곳', '미니멀 레더 · 잡화샵', '단정한 룩에 어울리는 가죽 가방과 벨트'],
+          vintage: ['빈티지 아카이브 샵', '90년대 자켓, 워싱 데님 등 유니크 빈티지', '리워크 · 디자이너 부티크', '소량 생산 의류와 빈티지 아우터 전문 매장', '레트로 셀렉트 코너', '빈티지 셔츠, 가방, 아이웨어 편집샵'],
+          acc: ['아이웨어 · 오브제 스토어', '선글라스와 감각적인 패션 소품 공간', '가방 · 가죽 공방 쇼룸', '크로스백, 토트백, 카드지갑 중심 잡화', '실버 · 주얼리 스튜디오', '반지, 목걸이 등 선물하기 좋은 액세서리'],
+          outdoor: ['아웃도어 플래그십', '바람막이, 경량 패딩 등 기능성 아우터', '어반 테크웨어 셀렉트', '생활 방수 아우터, 유틸리티 팬츠, 트레일 슈즈', '액티브 · 기어 코너', '백팩, 모자 등 여행 중 활용도 높은 기능성 소품'],
+          feminine: ['소프트 데일리 부티크', '부드러운 니트, 가디건, 데일리 룩 중심', '원피스 · 코트 쇼룸', '계절 아우터와 세련된 실루엣의 디자이너 샵', '주얼리 · 스카프 스팟', '목걸이, 스카프, 미니 백을 함께 고르는 곳']
+        }
+      },
+      ja: {
+        tabs: ['探索', 'マップ', 'クーポン', '保存'],
+        searchPh: 'スタイルやアイテムを入力 (例: レザージャケット)',
+        todayBadge: '今日のソウルおすすめルート', openMap: 'マップで開始', saveRoute: '保存',
+        feedHead: 'おすすめショップ', viewMap: '地図で見る →',
+        startNav: 'ルート開始', nextStop: '到着 · 次へ →', finishNav: '完了 ✓',
+        movingTo: '移動中 · スポット', readyNav: 'この順番で巡ることができます',
+        wallet: 'クーポンウォレット', avail: '利用可能', used: '使用済み',
+        useCoupon: 'クーポンを表示', markUsed: '使用済みにする', usedDone: '使用済み', copy: 'コピー',
+        savedStores: 'お気に入り店舗', savedRoutes: '保存したルート', emptySaved: '♡を押した店舗やルートがここに表示されます。',
+        settings: '設定', langLbl: '言語設定', gpsLbl: '現在地を更新',
+        pickArea: 'エリア選択', useGps: '📍 現在地周辺を探す (GPS)', pickBudget: '予算', pickTime: '買い物時間', pickLang: '言語を選択',
+        addCoupon: 'クーポンを受け取る', detailRoute: 'ルートマップで見る',
+        toastSaved: '保存しました', toastRemoved: '保存を解除しました', toastRouteSaved: 'ルートを保存しました！', toastCopied: 'コピーしました', toastCoupon: 'ウォレットに追加しました', toastDone: 'ルート完了！お疲れさまでした。',
+        gpsOk: '最寄りエリア:', gpsOut: 'ソウル圏外 · 表示エリア:', gpsNo: 'GPSが拒否されました。エリアを選択してください。',
+        st: { street: 'ストリート', minimal: 'ミニマル', vintage: 'ヴィンテージ', acc: 'バッグ・雑貨', outdoor: 'アウトドア', feminine: 'フェミニン' },
+        ds: { seongdong: '聖水', mapo: '弘大', jung: '明洞', gangnam: 'カロスキル', yongsan: '漢南', jongno: '益善' },
+        bd: ['5千円以下', '5千〜1.5万円', '1.5万〜3万円', '3万〜5万円', '5万〜10万円', '10万円以上'],
+        tm: ['1時間以内', '2〜3時間', '4〜5時間', '6時間以上'],
+        walk: '分徒歩', stop: 'スポット', min: '分', off: '10% 割引パス (サンプル)',
+        spots: {
+          street: ['ストリートフラッグシップ', 'パーカーやワイドデニムなど韓国ストリート', 'スニーカー・カジュアル店', '徒歩途中に立ち寄りやすい靴とアウター', 'インディーズセレクト', 'キャップや韓国若手ブランド'],
+          minimal: ['コンテンポラリーショールーム', 'ジャケットやスラックスなど落ち着いた服', 'デイリーベーシック店', '予算内でシャツやアウターを比較', 'ミニマルレザー・雑貨', 'きれいめコーデに合うバッグとベルト'],
+          vintage: ['ヴィンテージアーカイブ', '90年代ジャケットや一点物古着', 'リメイク・インディーズ店', '少量生産ブランドと厳選ヴィンテージ', 'レトロセレクト', 'レトロシャツやヴィンテージ眼鏡'],
+          acc: ['アイウェア・オブジェ店', '韓国サングラスとデザイン小物', 'バッグ・レザー工房', 'クロスボディやトートなど革小物', 'シルバージュエリー店', 'ギフトにも向くハンドメイド銀アクセ'],
+          outdoor: ['アウトドアフラッグシップ', '防風ジャケットや軽量ダウン', 'アーバンテックウェア', '撥水ウェアとトレイルシューズ', 'アクティブギア', '旅行に便利なバックパックやキャップ'],
+          feminine: ['ソフトデイリーブティック', '上質なニットやカーディガン中心', 'ワンピース・コート店', '季節のコートと韓国デザイナーズ', 'ジュエリー・スカーフ店', '華奢なアクセサリーやミニバッグ']
+        }
+      },
+      'zh-CN': {
+        tabs: ['探索', '地图路线', '优惠券', '收藏'],
+        searchPh: '输入风格或单品（如：复古皮衣）',
+        todayBadge: '今日首尔推荐路线', openMap: '打开地图路线', saveRoute: '收藏',
+        feedHead: '风格匹配店铺', viewMap: '查看地图 →',
+        startNav: '开始逛街', nextStop: '已到店 · 下一站 →', finishNav: '逛完路线 ✓',
+        movingTo: '前往站点', readyNav: '按此顺序即可轻松逛遍',
+        wallet: '我的优惠券包', avail: '可使用', used: '已使用',
+        useCoupon: '出示优惠券', markUsed: '标记为已使用', usedDone: '已使用', copy: '复制',
+        savedStores: '收藏的店铺', savedRoutes: '保存的路线', emptySaved: '点击店铺 ♡ 或保存路线后会显示在这里。',
+        settings: '应用设置', langLbl: '语言设置', gpsLbl: '更新当前位置',
+        pickArea: '选择首尔区域', useGps: '📍 使用当前位置 (GPS)', pickBudget: '购物预算', pickTime: '可用时间', pickLang: '选择语言',
+        addCoupon: '领取店铺优惠券', detailRoute: '在路线地图中查看',
+        toastSaved: '已收藏店铺', toastRemoved: '已取消收藏', toastRouteSaved: '路线已保存！', toastCopied: '券码已复制', toastCoupon: '已存入优惠券包', toastDone: '恭喜完成首尔购物路线！',
+        gpsOk: '已匹配最近区域:', gpsOut: '当前不在首尔 · 预览:', gpsNo: '未授权定位，请选择区域。',
+        st: { street: '街头', minimal: '极简', vintage: '复古', acc: '包袋配饰', outdoor: '户外', feminine: '温柔' },
+        ds: { seongdong: '圣水', mapo: '弘大', jung: '明洞', gangnam: '林荫路', yongsan: '汉南', jongno: '益善' },
+        bd: ['250元以下', '250–800元', '800–1,600元', '1,600–2,700元', '2,700–5,300元', '5,300元以上'],
+        tm: ['1小时内', '2–3小时', '4–5小时', '6小时+'],
+        walk: '分钟步行', stop: '站点', min: '分钟', off: '10% 体验折扣券 (示例)',
+        spots: {
+          street: ['街头潮流旗舰区', '卫衣、宽松牛仔与韩系街头品牌', '球鞋与休闲服饰店', '顺路好逛的运动鞋与休闲外套', '独立潮流买手店', '棒球帽与本地新兴街头品牌'],
+          minimal: ['当代极简展厅', '西装外套、垂感西裤与低饱和针织', '日常基础款商店', '预算内对比衬衫与四季外套', '极简皮具与配饰店', '通勤包与腰带搭配推荐'],
+          vintage: ['复古档案买手店', '90年代夹克、水洗牛仔与孤品', '改造与独立设计店', '小批量独立设计单品与复古外套', '怀旧精选角', '复古衬衫、包袋与二手墨镜'],
+          acc: ['墨镜与设计好物店', '韩系墨镜与富有设计感的配饰', '手工包袋工作室', '斜挎包、托特包与小皮件', '银饰与首饰体验店', '适合送礼的手工银戒与项链'],
+          outdoor: ['韩国户外旗舰店', '防风外套与轻薄羽绒机能服饰', '都市机能选品店', '防泼水夹克、工装裤与越野鞋', '轻户外装备角', '轻量背包与功能帽饰'],
+          feminine: ['温柔日常精品店', '细腻针织衫、开衫与日常穿搭', '连衣裙与大衣展厅', '韩系连衣裙与季节外套', '精致配饰与丝巾店', '耳饰、丝巾与迷你肩背包']
+        }
+      },
+      'zh-TW': {
+        tabs: ['探索', '地圖路線', '優惠券', '收藏'],
+        searchPh: '輸入風格或單品（例：復古皮衣）',
+        todayBadge: '今日首爾推薦路線', openMap: '開啟地圖路線', saveRoute: '收藏',
+        feedHead: '風格配對店鋪', viewMap: '查看地圖 →',
+        startNav: '開始逛街', nextStop: '已到店 · 下一站 →', finishNav: '完成路線 ✓',
+        movingTo: '前往站點', readyNav: '照著順序走輕鬆不繞路',
+        wallet: '我的優惠券夾', avail: '可使用', used: '已使用',
+        useCoupon: '出示優惠券', markUsed: '標記為已使用', usedDone: '已使用', copy: '複製',
+        savedStores: '收藏的店鋪', savedRoutes: '儲存的路線', emptySaved: '點擊店鋪 ♡ 或儲存路線後會顯示在這裡。',
+        settings: 'App 設定', langLbl: '語言設定', gpsLbl: '更新目前位置',
+        pickArea: '選擇首爾區域', useGps: '📍 使用目前位置 (GPS)', pickBudget: '購物預算', pickTime: '可用時間', pickLang: '選擇語言',
+        addCoupon: '領取店鋪優惠券', detailRoute: '在路線地圖中查看',
+        toastSaved: '已收藏店鋪', toastRemoved: '已取消收藏', toastRouteSaved: '路線已儲存！', toastCopied: '券碼已複製', toastCoupon: '已存入優惠券夾', toastDone: '恭喜完成首爾購物路線！',
+        gpsOk: '已配對最近區域:', gpsOut: '目前不在首爾 · 預覽:', gpsNo: '未授權定位，請選擇區域。',
+        st: { street: '街頭', minimal: '極簡', vintage: '復古', acc: '包袋飾品', outdoor: '戶外', feminine: '溫柔' },
+        ds: { seongdong: '聖水', mapo: '弘大', jung: '明洞', gangnam: '林蔭道', yongsan: '漢南', jongno: '益善' },
+        bd: ['NT$1,100以下', 'NT$1,100–3,500', 'NT$3,500–7,000', 'NT$7,000–11,500', 'NT$11,500–23,000', 'NT$23,000+'],
+        tm: ['1小時內', '2–3小時', '4–5小時', '6小時+'],
+        walk: '分鐘步行', stop: '站點', min: '分鐘', off: '10% 體驗折扣券 (範例)',
+        spots: {
+          street: ['街頭潮流旗艦區', '帽T、寬鬆牛仔與韓系街頭品牌', '球鞋與休閒服飾店', '順路好逛的人氣球鞋與外套', '獨立潮流選品店', '老帽與在地新銳街頭品牌'],
+          minimal: ['當代極簡展間', '西裝外套、垂墜西褲與針織', '日常基本款門市', '預算內比較襯衫與季節外套', '極簡皮件與配件店', '通勤包與皮帶搭配推薦'],
+          vintage: ['復古檔案選物店', '90年代夾克、水洗丹寧與古著', '改造與獨立設計店', '小批量獨立設計與復古外套', '懷舊精選空間', '復古襯衫、包款與古著墨鏡'],
+          acc: ['墨鏡與設計選物店', '韓系質感墨鏡與時尚配件', '手工包袋工作室', '斜背包、托特包與小皮件', '銀飾與珠寶選品店', '適合送禮的手工銀戒與項鍊'],
+          outdoor: ['韓國戶外旗艦店', '防風外套與輕羽絨機能服飾', '都市機能選物店', '防潑水夾克、工裝褲與越野鞋', '輕戶外裝備角', '輕量背包與機能帽款'],
+          feminine: ['溫柔日常精品店', '細緻針織衫、開襟衫與日常單品', '洋裝與大衣展間', '韓系設計師洋裝與季節大衣', '輕珠寶與絲巾選品', '耳飾、絲巾與迷你肩背包']
+        }
+      },
+      'zh-HK': {
+        tabs: ['探索', '地圖路線', '優惠券', '收藏'],
+        searchPh: '輸入風格或單品（例如：復古皮褸）',
+        todayBadge: '今日首爾推薦路線', openMap: '開啟地圖路線', saveRoute: '收藏',
+        feedHead: '心水風格店舖', viewMap: '地圖睇下 →',
+        startNav: '開始行街', nextStop: '到咗 · 下一站 →', finishNav: '行完路線 ✓',
+        movingTo: '前往站點', readyNav: '跟住次序行最順路',
+        wallet: '我嘅優惠券包', avail: '可以用', used: '用咗',
+        useCoupon: '出示優惠券', markUsed: '標記做已使用', usedDone: '用咗', copy: '複製',
+        savedStores: '收藏嘅店舖', savedRoutes: '儲存嘅路線', emptySaved: '撳店舖 ♡ 或者儲存路線就會喺度顯示。',
+        settings: 'App 設定', langLbl: '語言設定', gpsLbl: '更新依家位置',
+        pickArea: '揀首爾區域', useGps: '📍 用我依家位置 (GPS)', pickBudget: '購物預算', pickTime: '可行街時間', pickLang: '揀語言',
+        addCoupon: '拎取店舖優惠券', detailRoute: '喺路線地圖睇',
+        toastSaved: '已收藏店舖', toastRemoved: '已取消收藏', toastRouteSaved: '路線已儲存！', toastCopied: '券碼已複製', toastCoupon: '已放入優惠券包', toastDone: '恭喜完成首爾行街路線！',
+        gpsOk: '最近區域:', gpsOut: '唔喺首爾 · 預覽:', gpsNo: '未授權定位，請揀區域。',
+        st: { street: '街頭', minimal: '極簡', vintage: '復古', acc: '袋款飾物', outdoor: '戶外', feminine: '溫柔' },
+        ds: { seongdong: '聖水', mapo: '弘大', jung: '明洞', gangnam: '林蔭道', yongsan: '漢南', jongno: '益善' },
+        bd: ['HK$280以下', 'HK$280–850', 'HK$850–1,700', 'HK$1,700–2,800', 'HK$2,800–5,600', 'HK$5,600+'],
+        tm: ['1小時內', '2–3小時', '4–5小時', '6小時+'],
+        walk: '分鐘步行', stop: '站點', min: '分鐘', off: '10% 體驗折扣券 (示範)',
+        spots: {
+          street: ['街頭潮流旗艦區', '衛衣、闊腳牛仔同韓系街頭品牌', '波鞋及休閒服飾店', '順路好睇嘅熱門波鞋同外套', '獨立潮流選物店', 'Cap帽同本地新銳街頭品牌'],
+          minimal: ['當代極簡 Showroom', '西裝褸、垂墜西褲同針織', '日常基本款門市', '預算內比較恤衫同四季外套', '極簡皮具及飾物店', '返工袋同皮帶配搭推薦'],
+          vintage: ['復古檔案選物店', '90年代外套、洗水牛仔同古著', '改造及獨立設計店', '少量獨立設計同復古外套', '懷舊尋寶空間', '復古恤衫、袋款同古著眼鏡'],
+          acc: ['眼鏡及設計小物店', '韓系太陽眼鏡同時尚配飾', '手工袋款工作室', '斜揹袋、Tote bag 同細皮具', '銀飾及首飾選物店', '送禮啱晒嘅手工銀戒指頸鏈'],
+          outdoor: ['韓國戶外旗艦店', '防風外套、輕羽絨同機能服飾', '都市機能選物店', '防潑水褸、工裝褲同越野波鞋', '輕戶外裝備角', '輕便背囊同機能帽款'],
+          feminine: ['溫柔日常精品店', '細緻針織衫、開襟衫同日常女裝', '連身裙及大衣展間', '韓系設計師連身裙同大衣', '精緻飾物及絲巾店', '耳環、絲巾同迷你手袋']
+        }
+      },
+      mn: {
+        tabs: ['Хайх', 'Зураг', 'Купон', 'Хадгалсан'],
+        searchPh: 'Загвар эсвэл хувцас бичнэ үү (Ж: арьсан хүрэм)',
+        todayBadge: 'ӨНӨӨДРИЙН СӨҮЛ МАРШРУТ', openMap: 'Зураг дээр нээх', saveRoute: 'Хадгалах',
+        feedHead: 'Санал болгох дэлгүүрүүд', viewMap: 'Газрын зураг →',
+        startNav: 'Эхлүүлэх', nextStop: 'Хүрлээ · Дараах →', finishNav: 'Дууслаа ✓',
+        movingTo: 'Явж байна · Зогсоол', readyNav: 'Энэ дарааллаар алхаарай',
+        wallet: 'Купон хэтэвч', avail: 'Боломжтой', used: 'Ашигласан',
+        useCoupon: 'Купон нээх', markUsed: 'Ашигласан болгох', usedDone: 'Ашигласан', copy: 'Хуулах',
+        savedStores: 'Хадгалсан дэлгүүр', savedRoutes: 'Хадгалсан маршрут', emptySaved: '♡ дарсан дэлгүүр болон маршрутууд энд харагдана.',
+        settings: 'Тохиргоо', langLbl: 'Хэл', gpsLbl: 'Байршил шинэчлэх',
+        pickArea: 'Бүс сонгох', useGps: '📍 Одоогийн байршил (GPS)', pickBudget: 'Төсөв', pickTime: 'Хугацаа', pickLang: 'Хэл сонгох',
+        addCoupon: 'Дэлгүүрийн купон авах', detailRoute: 'Маршрут дээр харах',
+        toastSaved: 'Хадгалагдлаа', toastRemoved: 'Хасагдлаа', toastRouteSaved: 'Маршрут хадгалагдлаа!', toastCopied: 'Хуулагдлаа', toastCoupon: 'Хэтэвчинд нэмэгдлээ', toastDone: 'Сөүл дэлгүүрийн маршрутаа дуусгалаа!',
+        gpsOk: 'Хамгийн ойр бүс:', gpsOut: 'Сөүлээс гадна · Жишээ:', gpsNo: 'GPS зөвшөөрсөнгүй. Бүс сонгоно уу.',
+        st: { street: 'Стрийт', minimal: 'Минимал', vintage: 'Винтаж', acc: 'Цүнх·Гоёл', outdoor: 'Аутдоор', feminine: 'Дэгжин' },
+        ds: { seongdong: 'Сонгсу', mapo: 'Хунгдэ', jung: 'Мёндун', gangnam: 'Гаросүгил', yongsan: 'Ханнам', jongno: 'Игсон' },
+        bd: ['120,000₮ хүртэл', '120k–350k₮', '350k–700k₮', '700k–1.2сая₮', '1.2–2.4сая₮', '2.4сая₮+'],
+        tm: ['1 цаг', '2–3 цаг', '4–5 цаг', '6+ цаг'],
+        walk: 'мин алхах', stop: 'Зогсоол', min: 'м', off: '10% Туршилтын хөнгөлөлт',
+        spots: {
+          street: ['Стрийт флагшип бүс', 'Цамц, жийнс болон солонгос стрийт брэнд', 'Пүүз ба энгийн хувцас', 'Замд таарах пүүз, гадуур хувцас', 'Инди стрийт селект', 'Малгай, том цамц ба залуу брэндүүд'],
+          minimal: ['Орчин үеийн шоурум', 'Пиджак, өмд, цэвэрхэн ноосон цамц', 'Өдөр тутмын үндсэн дэлгүүр', 'Төсөвтөө тааруулан цамц харьцуулах', 'Минимал арьсан эдлэл', 'Цэвэрхэн цүнх ба бүсний дэлгүүр'],
+          vintage: ['Винтаж архив дэлгүүр', '90-ээд оны хүрэм, жийнс, цор ганц хувцас', 'Инди ба дахин загвар', 'Цөөн тооны инди ба винтаж хүрэм', 'Ретро селект булан', 'Ретро цамц, цүнх, нүдний шил'],
+          acc: ['Нүдний шил ба объект', 'Солонгос нарны шил, загварлаг эдлэл', 'Цүнх, арьсан урлан', 'Өдөр тутмын цүнх, хэтэвчний дэлгүүр', 'Мөнгөн гоёл чимэглэл', 'Бэлгэнд тохиромжтой бөгж, зүүлт'],
+          outdoor: ['Аутдоор флагшип', 'Салхины хүрэм, хөнгөн куртка', 'Урбан тек-вэйр селект', 'Ус нэвтэрдэггүй хүрэм, пүүз', 'Аялал ба хэрэгсэл', 'Үүргэвч, малгай зэрэг аяллын зүйлс'],
+          feminine: ['Зөөлөн өдөр тутмын бутик', 'Зөөлөн ноосон цамц, кардиган, даашинз', 'Даашинз ба пальто шоурум', 'Улирлын пальто, эмэгтэйлэг брэнд', 'Гоёл ба ороолтны цэг', 'Ээмэг, ороолт, жижиг мөрний цүнх']
+        }
+      },
+      ru: {
+        tabs: ['Поиск', 'Карта', 'Купоны', 'Сохр.'],
+        searchPh: 'Стиль или вещь (напр. кожаная куртка)',
+        todayBadge: 'МАРШРУТ ПО СЕУЛУ', openMap: 'Открыть карту', saveRoute: 'Сохранить',
+        feedHead: 'Подходящие магазины', viewMap: 'На карте →',
+        startNav: 'Начать', nextStop: 'На месте · Далее →', finishNav: 'Готово ✓',
+        movingTo: 'Идем к точке', readyNav: 'Готов к прогулке по маршруту',
+        wallet: 'Кошелек купонов', avail: 'Активные', used: 'Исп.',
+        useCoupon: 'Открыть купон', markUsed: 'Отметить исп.', usedDone: 'Использован', copy: 'Копировать',
+        savedStores: 'Избранные магазины', savedRoutes: 'Сохраненные маршруты', emptySaved: 'Нажмите ♡ у магазина или сохраните маршрут.',
+        settings: 'Настройки', langLbl: 'Язык', gpsLbl: 'Обновить геолокацию',
+        pickArea: 'Выбор района', useGps: '📍 Текущее место (GPS)', pickBudget: 'Бюджет', pickTime: 'Время', pickLang: 'Выбрать язык',
+        addCoupon: 'Получить купон магазина', detailRoute: 'Показать на карте',
+        toastSaved: 'Сохранено', toastRemoved: 'Удалено', toastRouteSaved: 'Маршрут сохранен!', toastCopied: 'Скопировано!', toastCoupon: 'Добавлено в купоны', toastDone: 'Маршрут пройден!',
+        gpsOk: 'Ближайший район:', gpsOut: 'Вне Сеула · выбран:', gpsNo: 'Нет доступа к GPS. Выберите район.',
+        st: { street: 'Стрит', minimal: 'Минимал', vintage: 'Винтаж', acc: 'Аксессуары', outdoor: 'Аутдор', feminine: 'Шик' },
+        ds: { seongdong: 'Сонсу', mapo: 'Хондэ', jung: 'Мёндон', gangnam: 'Каросугиль', yongsan: 'Ханнам', jongno: 'Иксон' },
+        bd: ['До 3 500 ₽', '3.5k–10k ₽', '10k–20k ₽', '20k–35k ₽', '35k–70k ₽', 'От 70 000 ₽'],
+        tm: ['До 1 ч', '2–3 ч', '4–5 ч', '6+ ч'],
+        walk: 'мин пешком', stop: 'Точка', min: 'м', off: 'Скидка 10% (Демо)',
+        spots: {
+          street: ['Уличный флагман', 'Худи, деним и корейский стритвир', 'Кроссовки и кэжуал', 'Обувь и повседневные куртки по пути', 'Инди-селект стрит', 'Кепки, оверсайз и молодые бренды'],
+          minimal: ['Контемпорари шоурум', 'Пиджаки, брюки и базовый трикотаж', 'Базовый магазин', 'Рубашки и пальто под ваш бюджет', 'Минимал кожа', 'Лаконичные сумки и ремни'],
+          vintage: ['Винтажный архив', 'Куртки 90-х, деним и редкие вещи', 'Инди-бутик', 'Малотиражные корейские бренды', 'Ретро-уголок', 'Винтажные рубашки и очки'],
+          acc: ['Оптика и объекты', 'Корейские очки и аксессуары', 'Мастерская сумок', 'Сумки кроссбоди и мелкая кожа', 'Студия серебра', 'Кольца и подвески ручной работы'],
+          outdoor: ['Аутдор-флагман', 'Ветровки и легкие пуховики', 'Городской техвир', 'Непромокаемые куртки и кроссовки', 'Экипировка', 'Рюкзаки и кепки для поездок'],
+          feminine: ['Мягкий бутик', 'Трикотаж, кардиганы и платья', 'Шоурум пальто', 'Сезонные пальто и дизайн', 'Украшения и платки', 'Серьги, шарфы и мини-сумки']
+        }
+      },
+      vi: {
+        tabs: ['Khám phá', 'Bản đồ', 'Ưu đãi', 'Đã lưu'],
+        searchPh: 'Nhập phong cách hoặc món đồ',
+        todayBadge: 'LỘ TRÌNH SEOUL HÔM NAY', openMap: 'Mở bản đồ', saveRoute: 'Lưu',
+        feedHead: 'Cửa hàng gợi ý', viewMap: 'Xem bản đồ →',
+        startNav: 'Bắt đầu', nextStop: 'Đã đến · Tiếp →', finishNav: 'Hoàn tất ✓',
+        movingTo: 'Đang tới điểm', readyNav: 'Sẵn sàng khám phá tuyến này',
+        wallet: 'Ví Ưu Đãi', avail: 'Khả dụng', used: 'Đã dùng',
+        useCoupon: 'Mở thẻ ưu đãi', markUsed: 'Đánh dấu đã dùng', usedDone: 'Đã dùng', copy: 'Chép',
+        savedStores: 'Cửa hàng đã lưu', savedRoutes: 'Lộ trình đã lưu', emptySaved: 'Nhấn ♡ ở cửa hàng hoặc lưu lộ trình để xem tại đây.',
+        settings: 'Cài đặt', langLbl: 'Ngôn ngữ', gpsLbl: 'Cập nhật vị trí',
+        pickArea: 'Chọn khu vực', useGps: '📍 Vị trí hiện tại (GPS)', pickBudget: 'Ngân sách', pickTime: 'Thời gian', pickLang: 'Chọn ngôn ngữ',
+        addCoupon: 'Nhận mã giảm giá', detailRoute: 'Xem trên bản đồ',
+        toastSaved: 'Đã lưu', toastRemoved: 'Đã bỏ lưu', toastRouteSaved: 'Đã lưu lộ trình!', toastCopied: 'Đã sao chép!', toastCoupon: 'Đã thêm vào ví', toastDone: 'Hoàn thành chuyến mua sắm Seoul!',
+        gpsOk: 'Khu vực gần nhất:', gpsOut: 'Ngoài Seoul · hiển thị:', gpsNo: 'GPS bị từ chối. Chọn khu vực.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Túi & PK', outdoor: 'Outdoor', feminine: 'Nhẹ nhàng' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['Dưới 900k ₫', '900k–2.7tr ₫', '2.7–5.5tr ₫', '5.5–9tr ₫', '9–18tr ₫', '18tr+ ₫'],
+        tm: ['~1 giờ', '2–3 giờ', '4–5 giờ', '6+ giờ'],
+        walk: 'phút đi bộ', stop: 'Điểm', min: 'p', off: 'Ưu đãi 10% (Mẫu)',
+        spots: {
+          street: ['Khu Flagship Street', 'Hoodie, denim rộng và nhãn hàng Hàn', 'Điểm Sneaker & Casual', 'Giày và áo khoác tiện ghé trên đường', 'Cửa hàng Indie Street', 'Mũ, áo thun rộng và thương hiệu trẻ'],
+          minimal: ['Showroom Đương Đại', 'Blazer, quần âu và áo len trung tính', 'Cửa hàng Basic', 'Áo sơ mi và áo khoác dễ chọn', 'Đồ Da Minimal', 'Túi tote và thắt lưng tối giản'],
+          vintage: ['Kho Vintage Archive', 'Áo khoác 90s, denim và đồ độc bản', 'Boutique Indie', 'Thiết kế số lượng ít và áo vintage', 'Góc Retro Select', 'Áo sơ mi retro và kính cổ điển'],
+          acc: ['Không gian Kính', 'Kính râm Hàn Quốc và phụ kiện', 'Xưởng Túi Thủ Công', 'Túi đeo chéo và đồ da nhỏ', 'Studio Bạc', 'Nhẫn, dây chuyền thủ công'],
+          outdoor: ['Flagship Outdoor', 'Áo chống gió và phao nhẹ', 'Techwear Đô Thị', 'Áo chống nước và giày trail', 'Góc Balo', 'Balo bền bỉ và mũ du lịch'],
+          feminine: ['Boutique Nhẹ Nhàng', 'Áo len mịn và cardigan', 'Showroom Váy & Áo', 'Áo khoác theo mùa Hàn Quốc', 'Trang Sức & Khăn', 'Khuyên tai, khăn và túi nhỏ']
+        }
+      },
+      th: {
+        tabs: ['สำรวจ', 'แผนที่', 'คูปอง', 'ที่บันทึก'],
+        searchPh: 'พิมพ์สไตล์หรือไอเท็ม',
+        todayBadge: 'เส้นทางโซลวันนี้', openMap: 'เปิดแผนที่', saveRoute: 'บันทึก',
+        feedHead: 'ร้านแนะนำ', viewMap: 'ดูแผนที่ →',
+        startNav: 'เริ่มเส้นทาง', nextStop: 'ถึงแล้ว · ถัดไป →', finishNav: 'เสร็จสิ้น ✓',
+        movingTo: 'กำลังไปจุดที่', readyNav: 'พร้อมเดินตามเส้นทางนี้',
+        wallet: 'กระเป๋าคูปอง', avail: 'ใช้ได้', used: 'ใช้แล้ว',
+        useCoupon: 'แสดงคูปอง', markUsed: 'ใช้คูปองแล้ว', usedDone: 'ใช้แล้ว', copy: 'คัดลอก',
+        savedStores: 'ร้านที่ถูกใจ', savedRoutes: 'เส้นทางที่บันทึก', emptySaved: 'กด ♡ ที่ร้านหรือบันทึกเส้นทางเพื่อดูที่นี่',
+        settings: 'ตั้งค่า', langLbl: 'ภาษา', gpsLbl: 'อัปเดตตำแหน่ง',
+        pickArea: 'เลือกย่าน', useGps: '📍 ตำแหน่งปัจจุบัน (GPS)', pickBudget: 'งบประมาณ', pickTime: 'เวลา', pickLang: 'เลือกภาษา',
+        addCoupon: 'รับคูปองร้านนี้', detailRoute: 'ดูบนแผนที่',
+        toastSaved: 'บันทึกแล้ว', toastRemoved: 'ลบออกแล้ว', toastRouteSaved: 'บันทึกเส้นทางแล้ว!', toastCopied: 'คัดลอกโค้ดแล้ว', toastCoupon: 'เพิ่มลงกระเป๋าแล้ว', toastDone: 'จบทริปช้อปปิ้งโซลเรียบร้อย!',
+        gpsOk: 'ย่านใกล้สุด:', gpsOut: 'นอกโซล · ตัวอย่าง:', gpsNo: 'GPS ถูกปฏิเสธ กรุณาเลือกย่าน',
+        st: { street: 'สตรีท', minimal: 'มินิมอล', vintage: 'วินเทจ', acc: 'กระเป๋า·แอค', outdoor: 'เอาท์ดอร์', feminine: 'ซอฟต์ชิค' },
+        ds: { seongdong: 'ซองซู', mapo: 'ฮงแด', jung: 'เมียงดง', gangnam: 'คาโรซูกิล', yongsan: 'ฮันนัม', jongno: 'อิกซอน' },
+        bd: ['≤1,300฿', '1.3k–3.8k฿', '3.8k–7.5k฿', '7.5k–12.5k฿', '12.5k–25k฿', '25,000฿+'],
+        tm: ['~1 ชม.', '2–3 ชม.', '4–5 ชม.', '6+ ชม.'],
+        walk: 'น. เดิน', stop: 'จุด', min: 'น.', off: 'ส่วนลด 10% (ตัวอย่าง)',
+        spots: {
+          street: ['แฟล็กชิปสตรีท', 'ฮู้ดดี้ ยีนส์และแบรนด์สตรีทเกาหลี', 'ร้านสนีกเกอร์', 'รองเท้าผ้าใบและแจ็คเก็ต', 'ซีเล็คท์อินดี้', 'หมวก เสื้อโอเวอร์ไซส์'],
+          minimal: ['โชว์รูมมินิมอล', 'เบลเซอร์ สแล็คและโทนเรียบ', 'ร้านเบสิก', 'เชิ้ตและโค้ทตามงบ', 'เครื่องหนังมินิมอล', 'กระเป๋าโท้ทและเข็มขัด'],
+          vintage: ['วินเทจอาร์ไคฟ์', 'แจ็คเก็ตยุค 90 และยีนส์ฟอก', 'บูติกอินดี้', 'แบรนด์อิสระและเสื้อวินเทจ', 'มุมเรโทร', 'เชิ้ตวินเทจและแว่นตา'],
+          acc: ['ร้านแว่นและดีไซน์', 'แว่นกันแดดและของแต่งตัว', 'สตูดิโอกระเป๋า', 'กระเป๋าสะพายและเครื่องหนัง', 'จิวเวลรี่เงิน', 'แหวนและสร้อยทำมือ'],
+          outdoor: ['แฟล็กชิปเอาท์ดอร์', 'แจ็คเก็ตกันลมและขนเป็ดเบา', 'เทคแวร์ในเมือง', 'เสื้อกันน้ำและรองเท้าเทรล', 'อุปกรณ์เดินทาง', 'เป้และหมวกพร้อมลุย'],
+          feminine: ['บูติกซอฟต์เดลี่', 'ไหมพรมและคาร์ดิแกน', 'โชว์รูมเดรส', 'โค้ทและดีไซเนอร์เกาหลี', 'เครื่องประดับ', 'ต่างหูและกระเป๋าใบเล็ก']
+        }
+      },
+      tl: {
+        tabs: ['Tuklasin', 'Ruta', 'Kupon', 'Naka-save'], searchPh: 'Mag-type ng style o item', todayBadge: 'SEOUL ROUTE NGAYON', openMap: 'Buksan ang Mapa', saveRoute: 'I-save', feedHead: 'Mga Tindahan', viewMap: 'Sa mapa →', startNav: 'Simulan', nextStop: 'Dumating · Sunod →', finishNav: 'Tapos na ✓', movingTo: 'Papunta sa Stop', readyNav: 'Handa nang lakarin', wallet: 'Coupon Wallet', avail: 'Magagamit', used: 'Nagamit', useCoupon: 'Ipakita ang Code', markUsed: 'Nagamit na', usedDone: 'Nagamit', copy: 'Kopya', savedStores: 'Mga Tindahan', savedRoutes: 'Mga Ruta', emptySaved: 'Pindutin ang ♡ sa tindahan para makita rito.', settings: 'Settings', langLbl: 'Wika', gpsLbl: 'I-update ang lokasyon', pickArea: 'Pumili ng Lugar', useGps: '📍 Kasalukuyang Lokasyon', pickBudget: 'Budget', pickTime: 'Oras', pickLang: 'Pumili ng Wika', addCoupon: 'Kunin ang Kupon', detailRoute: 'Tingnan sa Mapa', toastSaved: 'Naka-save na', toastRemoved: 'Tinanggal', toastRouteSaved: 'Na-save ang ruta!', toastCopied: 'Nakopya!', toastCoupon: 'Nasa wallet na', toastDone: 'Tapos na ang Seoul shopping!', gpsOk: 'Pinakamalapit:', gpsOut: 'Nasa labas ng Seoul:', gpsNo: 'Walang GPS. Pumili sa listahan.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Bags·Acc', outdoor: 'Outdoor', feminine: 'Soft Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤₱2.1k', '₱2.1k–6.2k', '₱6.2k–12.5k', '₱12.5k–21k', '₱21k–42k', '₱42k+'], tm: ['~1 hr', '2–3 hrs', '4–5 hrs', '6+ hrs'], walk: 'm lakad', stop: 'Stop', min: 'm', off: '10% Pilot Perk',
+        spots: { street: ['Street Flagship', 'Hoodies & Korean street labels', 'Sneaker Spot', 'Sneakers & casual jackets', 'Indie Select', 'Caps & oversized tees'], minimal: ['Minimal Showroom', 'Blazers & neutral knits', 'Basic Store', 'Shirts & coats by budget', 'Leather Goods', 'Totes & minimal belts'], vintage: ['Vintage Loft', '90s jackets & washed denim', 'Indie Boutique', 'Small-batch & vintage coats', 'Retro Corner', 'Retro shirts & eyewear'], acc: ['Eyewear Space', 'Sunglasses & accessories', 'Bag Workshop', 'Crossbody & compact leather', 'Silver Studio', 'Handcrafted rings & gifts'], outdoor: ['Outdoor Flagship', 'Windproof jackets & layers', 'Urban Techwear', 'Waterproof pants & shoes', 'Active Corner', 'Packs & travel caps'], feminine: ['Soft Boutique', 'Fine knits & cardigans', 'Dress Showroom', 'Coats & Korean designers', 'Jewelry Stop', 'Earrings, scarves & mini bags'] }
+      },
+      id: {
+        tabs: ['Jelajah', 'Rute', 'Kupon', 'Simpan'], searchPh: 'Ketik gaya atau item', todayBadge: 'RUTE SEOUL HARI INI', openMap: 'Buka Peta', saveRoute: 'Simpan', feedHead: 'Rekomendasi Toko', viewMap: 'Lihat peta →', startNav: 'Mulai', nextStop: 'Tiba · Lanjut →', finishNav: 'Selesai ✓', movingTo: 'Menuju Titik', readyNav: 'Siap berjalan sesuai rute', wallet: 'Dompet Kupon', avail: 'Tersedia', used: 'Terpakai', useCoupon: 'Tampilkan Kode', markUsed: 'Tandai Terpakai', usedDone: 'Terpakai', copy: 'Salin', savedStores: 'Toko Tersimpan', savedRoutes: 'Rute Tersimpan', emptySaved: 'Tekan ♡ pada toko atau simpan rute.', settings: 'Pengaturan', langLbl: 'Bahasa', gpsLbl: 'Perbarui Lokasi', pickArea: 'Pilih Area', useGps: '📍 Lokasi Saat Ini (GPS)', pickBudget: 'Budget', pickTime: 'Waktu', pickLang: 'Pilih Bahasa', addCoupon: 'Klaim Kupon', detailRoute: 'Lihat di Peta', toastSaved: 'Tersimpan', toastRemoved: 'Dihapus', toastRouteSaved: 'Rute disimpan!', toastCopied: 'Disalin!', toastCoupon: 'Ditambahkan ke dompet', toastDone: 'Rute Seoul selesai!', gpsOk: 'Area terdekat:', gpsOut: 'Di luar Seoul:', gpsNo: 'GPS ditolak. Pilih area.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Tas·Aksesori', outdoor: 'Outdoor', feminine: 'Soft Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤Rp600rb', 'Rp600rb–1.7jt', 'Rp1.7–3.5jt', 'Rp3.5–5.8jt', 'Rp5.8–11.5jt', 'Rp11.5jt+'], tm: ['~1 jam', '2–3 jam', '4–5 jam', '6+ jam'], walk: 'mnt jalan', stop: 'Titik', min: 'm', off: 'Diskon 10% (Contoh)',
+        spots: { street: ['Street Flagship', 'Hoodie, denim & label Korea', 'Sneaker Spot', 'Sepatu & jaket kasual', 'Indie Select', 'Topi & kaus oversized'], minimal: ['Showroom Minimal', 'Blazer, rajutan netral', 'Toko Basic', 'Kemeja & mantel sesuai budget', 'Kulit Minimal', 'Tas tote & ikat pinggang'], vintage: ['Arsip Vintage', 'Jaket 90-an & denim unik', 'Butik Indie', 'Desain terbatas & mantel vintage', 'Sudut Retro', 'Kemeja retro & kacamata'], acc: ['Ruang Kacamata', 'Kacamata Korea & aksesori', 'Studio Tas', 'Tas selempang & kulit', 'Studio Perak', 'Cincin & kalung buatan tangan'], outdoor: ['Flagship Outdoor', 'Jaket tahan angin & ringan', 'Urban Techwear', 'Lapisan tahan air & trail', 'Sudut Aktif', 'Ransel awet & topi jalan'], feminine: ['Butik Harian', 'Rajutan halus & kardigan', 'Showroom Gaun', 'Mantel musiman Korea', 'Perhiasan & Syal', 'Anting & tas bahu mini'] }
+      },
+      fr: {
+        tabs: ['Explorer', 'Carte', 'Coupons', 'Sauvés'], searchPh: 'Style ou pièce (ex: veste cuir)', todayBadge: 'PARCOURS SÉOUL DU JOUR', openMap: 'Ouvrir la carte', saveRoute: 'Sauver', feedHead: 'Boutiques ciblées', viewMap: 'Sur carte →', startNav: 'Démarrer', nextStop: 'Arrivé · Suivant →', finishNav: 'Terminé ✓', movingTo: 'Vers étape', readyNav: 'Prêt pour la promenade', wallet: 'Mes Coupons', avail: 'Actifs', used: 'Utilisés', useCoupon: 'Afficher le code', markUsed: 'Marquer utilisé', usedDone: 'Utilisé', copy: 'Copier', savedStores: 'Boutiques sauvées', savedRoutes: 'Parcours sauvés', emptySaved: 'Appuyez sur ♡ sur une boutique pour la retrouver ici.', settings: 'Réglages', langLbl: 'Langue', gpsLbl: 'Actualiser la position', pickArea: 'Choisir une zone', useGps: '📍 Position actuelle (GPS)', pickBudget: 'Budget', pickTime: 'Temps', pickLang: 'Langue', addCoupon: 'Obtenir le coupon', detailRoute: 'Voir sur la carte', toastSaved: 'Enregistré', toastRemoved: 'Retiré', toastRouteSaved: 'Parcours sauvé !', toastCopied: 'Code copié !', toastCoupon: 'Ajouté aux coupons', toastDone: 'Parcours terminé !', gpsOk: 'Zone la plus proche :', gpsOut: 'Hors de Séoul :', gpsNo: 'GPS refusé. Choisissez.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Sacs·Acc', outdoor: 'Outdoor', feminine: 'Doux Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤35 €', '35–100 €', '100–200 €', '200–340 €', '340–680 €', '680 €+'], tm: ['~1 h', '2–3 h', '4–5 h', '6+ h'], walk: 'min à pied', stop: 'Étape', min: 'm', off: '-10% Pilote (Aperçu)',
+        spots: { street: ['Pôle Street', 'Sweats, denim & labels coréens', 'Spot Baskets', 'Chaussures & vestes casual', 'Select Indé', 'Casquettes & t-shirts oversize'], minimal: ['Showroom Minimal', 'Blazers & mailles neutres', 'Basiques', 'Chemises & manteaux abordables', 'Maroquinerie', 'Cabas & ceintures sobres'], vintage: ['Archive Vintage', 'Vestes 90s & pièces uniques', 'Boutique Indé', 'Petites séries & manteaux vintage', 'Coin Rétro', 'Chemises rétro & lunettes'], acc: ['Espace Optique', 'Solaires coréennes & objets', 'Atelier Sacs', 'Bandoulières & cuir fin', 'Bijoux Argent', 'Bagues & colliers faits main'], outdoor: ['Flagship Outdoor', 'Coupe-vent & doudounes légères', 'Techwear Urbain', 'Vestes déperlantes & trail', 'Coin Équipement', 'Sacs à dos & casquettes'], feminine: ['Boutique Douce', 'Mailles fines & cardigans', 'Showroom Robes', 'Manteaux & créateurs coréens', 'Bijoux & Foulards', 'Boucles d’oreilles & mini sacs'] }
+      },
+      es: {
+        tabs: ['Explorar', 'Mapa', 'Cupones', 'Guardado'], searchPh: 'Estilo o prenda (ej. chaqueta)', todayBadge: 'RUTA DE SEÚL HOY', openMap: 'Abrir Mapa', saveRoute: 'Guardar', feedHead: 'Tiendas recomendadas', viewMap: 'Ver mapa →', startNav: 'Iniciar', nextStop: 'Llegué · Siguiente →', finishNav: 'Listo ✓', movingTo: 'Yendo a parada', readyNav: 'Listo para caminar esta ruta', wallet: 'Mis Cupones', avail: 'Activos', used: 'Usados', useCoupon: 'Ver código', markUsed: 'Marcar usado', usedDone: 'Usado', copy: 'Copiar', savedStores: 'Tiendas guardadas', savedRoutes: 'Rutas guardadas', emptySaved: 'Pulsa ♡ en una tienda para guardarla aquí.', settings: 'Ajustes', langLbl: 'Idioma', gpsLbl: 'Actualizar ubicación', pickArea: 'Elegir zona', useGps: '📍 Ubicación actual (GPS)', pickBudget: 'Presupuesto', pickTime: 'Tiempo', pickLang: 'Idioma', addCoupon: 'Obtener cupón', detailRoute: 'Ver en mapa', toastSaved: 'Guardado', toastRemoved: 'Eliminado', toastRouteSaved: '¡Ruta guardada!', toastCopied: '¡Copiado!', toastCoupon: 'Añadido a cupones', toastDone: '¡Ruta completada!', gpsOk: 'Zona más cercana:', gpsOut: 'Fuera de Seúl:', gpsNo: 'GPS denegado. Elige zona.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Bolsos·Acc', outdoor: 'Outdoor', feminine: 'Suave Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤35 €', '35–100 €', '100–200 €', '200–340 €', '340–680 €', '680 €+'], tm: ['~1 h', '2–3 h', '4–5 h', '6+ h'], walk: 'min a pie', stop: 'Parada', min: 'm', off: '10% Dto. Piloto',
+        spots: { street: ['Zona Street', 'Sudaderas, denim y firmas coreanas', 'Spot Tenis', 'Calzado y chaquetas casuales', 'Select Indie', 'Gorras y camisetas oversize'], minimal: ['Showroom Minimal', 'Blazers y punto neutro', 'Básicos', 'Camisas y abrigos por presupuesto', 'Piel Minimal', 'Totes y cinturones limpios'], vintage: ['Archivo Vintage', 'Chaquetas 90s y piezas únicas', 'Boutique Indie', 'Series cortas y abrigos vintage', 'Rincón Retro', 'Camisas retro y gafas'], acc: ['Espacio Óptica', 'Gafas coreanas y accesorios', 'Taller Bolsos', 'Bandoleras y piel compacta', 'Estudio Plata', 'Anillos y collares artesanales'], outdoor: ['Flagship Outdoor', 'Cortavientos y plumíferos', 'Techwear Urbano', 'Capas impermeables y trail', 'Equipo Activo', 'Mochilas y gorras de viaje'], feminine: ['Boutique Suave', 'Punto fino y cárdigans', 'Showroom Vestidos', 'Abrigos de temporada', 'Joyería y Pañuelos', 'Pendientes y mini bolsos'] }
+      },
+      tr: {
+        tabs: ['Keşfet', 'Rota', 'Kuponlar', 'Kayıtlı'], searchPh: 'Stil veya parça yazın', todayBadge: 'BUGÜNÜN SEUL ROTASI', openMap: 'Haritayı Aç', saveRoute: 'Kaydet', feedHead: 'Önerilen Mağazalar', viewMap: 'Haritada →', startNav: 'Başlat', nextStop: 'Vardım · Sonraki →', finishNav: 'Bitti ✓', movingTo: 'Gidiliyor · Durak', readyNav: 'Bu rotayı yürümeye hazır', wallet: 'Kupon Cüzdanı', avail: 'Aktif', used: 'Kullanıldı', useCoupon: 'Kodu Göster', markUsed: 'Kullanıldı İşaretle', usedDone: 'Kullanıldı', copy: 'Kopyala', savedStores: 'Kayıtlı Mağazalar', savedRoutes: 'Kayıtlı Rotalar', emptySaved: 'Burada görmek için ♡ simgesine dokunun.', settings: 'Ayarlar', langLbl: 'Dil', gpsLbl: 'Konumu Güncelle', pickArea: 'Bölge Seç', useGps: '📍 Mevcut Konum (GPS)', pickBudget: 'Bütçe', pickTime: 'Süre', pickLang: 'Dil Seçin', addCoupon: 'Kuponu Al', detailRoute: 'Rotada Gör', toastSaved: 'Kaydedildi', toastRemoved: 'Kaldırıldı', toastRouteSaved: 'Rota kaydedildi!', toastCopied: 'Kopyalandı!', toastCoupon: 'Cüzdana eklendi', toastDone: 'Seul rotası tamamlandı!', gpsOk: 'En yakın bölge:', gpsOut: 'Seul dışı:', gpsNo: 'GPS reddedildi.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Çanta·Takı', outdoor: 'Outdoor', feminine: 'Yumuşak Şık' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤1.300₺', '1.3k–3.8k₺', '3.8k–7.6k₺', '7.6k–13k₺', '13k–25k₺', '25k₺+'], tm: ['~1 sa', '2–3 sa', '4–5 sa', '6+ sa'], walk: 'dk yürüyüş', stop: 'Durak', min: 'dk', off: '%10 İndirim (Örnek)',
+        spots: { street: ['Sokak Merkezi', 'Hoodie, denim ve Kore markaları', 'Sneaker Noktası', 'Ayakkabı ve günlük ceketler', 'İndie Seçki', 'Şapka ve oversize tişörtler'], minimal: ['Çağdaş Showroom', 'Blazer ve nötr trikolar', 'Basic Mağaza', 'Bütçeye uygun gömlekler', 'Minimal Deri', 'Tote çanta ve kemerler'], vintage: ['Vintage Arşiv', '90’lar ceket ve özel parçalar', 'İndie Butik', 'Az adetli tasarımlar ve montlar', 'Retro Köşesi', 'Retro gömlek ve gözlükler'], acc: ['Gözlük Alanı', 'Kore güneş gözlükleri', 'Çanta Atölyesi', 'Çapraz çantalar ve deri', 'Gümüş Stüdyo', 'El yapımı yüzük ve kolyeler'], outdoor: ['Outdoor Mağaza', 'Rüzgarlık ve hafif montlar', 'Şehir Techwear', 'Su itici katmanlar ve trail', 'Aktif Köşe', 'Sırt çantaları ve şapkalar'], feminine: ['Günlük Butik', 'İnce triko ve hırkalar', 'Elbise Showroom', 'Sezonluk kabanlar', 'Takı ve Eşarp', 'Küpeler ve mini çantalar'] }
+      },
+      it: {
+        tabs: ['Esplora', 'Mappa', 'Coupon', 'Salvati'], searchPh: 'Cerca stile o capo', todayBadge: 'PERCORSO SEUL OGGI', openMap: 'Apri Mappa', saveRoute: 'Salva', feedHead: 'Negozi consigliati', viewMap: 'Su mappa →', startNav: 'Inizia', nextStop: 'Arrivato · Avanti →', finishNav: 'Fatto ✓', movingTo: 'Verso tappa', readyNav: 'Pronto per questo giro', wallet: 'Portafoglio Coupon', avail: 'Attivi', used: 'Usati', useCoupon: 'Mostra Codice', markUsed: 'Segna usato', usedDone: 'Usato', copy: 'Copia', savedStores: 'Negozi salvati', savedRoutes: 'Percorsi salvati', emptySaved: 'Tocca ♡ sui negozi per salvarli qui.', settings: 'Impostazioni', langLbl: 'Lingua', gpsLbl: 'Aggiorna posizione', pickArea: 'Scegli zona', useGps: '📍 Posizione attuale (GPS)', pickBudget: 'Budget', pickTime: 'Tempo', pickLang: 'Lingua', addCoupon: 'Prendi coupon', detailRoute: 'Vedi su mappa', toastSaved: 'Salvato', toastRemoved: 'Rimosso', toastRouteSaved: 'Percorso salvato!', toastCopied: 'Copiato!', toastCoupon: 'Aggiunto ai coupon', toastDone: 'Percorso completato!', gpsOk: 'Zona più vicina:', gpsOut: 'Fuori Seul:', gpsNo: 'GPS negato.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Borse·Acc', outdoor: 'Outdoor', feminine: 'Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤35 €', '35–100 €', '100–200 €', '200–340 €', '340–680 €', '680 €+'], tm: ['~1 h', '2–3 h', '4–5 h', '6+ h'], walk: 'min a piedi', stop: 'Tappa', min: 'm', off: '-10% Sconto Pilota',
+        spots: { street: ['Polo Street', 'Felpe, denim e brand coreani', 'Tappa Sneakers', 'Scarpe e giacche casual', 'Select Indie', 'Cappelli e t-shirt oversize'], minimal: ['Showroom Minimal', 'Blazer e maglie neutre', 'Negozio Basici', 'Camicie e cappotti', 'Pelletteria', 'Tote e cinture'], vintage: ['Archivio Vintage', 'Giacche 90s e capi unici', 'Boutique Indie', 'Piccole serie e vintage', 'Angolo Retro', 'Camicie retro e occhiali'], acc: ['Spazio Occhiali', 'Occhiali coreani e design', 'Laboratorio Borse', 'Tracolla e piccola pelle', 'Studio Argento', 'Anelli e collane artigianali'], outdoor: ['Flagship Outdoor', 'Antivento e piumini', 'Techwear Urbano', 'Capi idrorepellenti e trail', 'Angolo Attivo', 'Zaini e cappelli viaggio'], feminine: ['Boutique Morbida', 'Maglieria e cardigan', 'Showroom Abiti', 'Cappotti di stagione', 'Gioielli & Foulard', 'Orecchini e mini borse'] }
+      },
+      de: {
+        tabs: ['Entdecken', 'Route', 'Coupons', 'Merkliste'], searchPh: 'Stil oder Teil eingeben', todayBadge: 'HEUTIGE SEOUL-ROUTE', openMap: 'Karte öffnen', saveRoute: 'Merken', feedHead: 'Empfohlene Stores', viewMap: 'Zur Karte →', startNav: 'Start', nextStop: 'Angekommen · Weiter →', finishNav: 'Fertig ✓', movingTo: 'Auf dem Weg zu Stopp', readyNav: 'Bereit für die Route', wallet: 'Coupon-Wallet', avail: 'Verfügbar', used: 'Genutzt', useCoupon: 'Code zeigen', markUsed: 'Als genutzt markieren', usedDone: 'Genutzt', copy: 'Kopieren', savedStores: 'Gemerkte Stores', savedRoutes: 'Gemerkte Routen', emptySaved: 'Tippe ♡ bei Stores zum Speichern.', settings: 'Einstellungen', langLbl: 'Sprache', gpsLbl: 'Standort aktualisieren', pickArea: 'Gegend wählen', useGps: '📍 Aktueller Standort (GPS)', pickBudget: 'Budget', pickTime: 'Zeit', pickLang: 'Sprache', addCoupon: 'Coupon sichern', detailRoute: 'Auf Route zeigen', toastSaved: 'Gespeichert', toastRemoved: 'Entfernt', toastRouteSaved: 'Route gespeichert!', toastCopied: 'Kopiert!', toastCoupon: 'Im Wallet gespeichert', toastDone: 'Seoul-Route abgeschlossen!', gpsOk: 'Nächste Gegend:', gpsOut: 'Außerhalb Seouls:', gpsNo: 'GPS abgelehnt.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Taschen·Acc', outdoor: 'Outdoor', feminine: 'Soft Chic' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤35 €', '35–100 €', '100–200 €', '200–340 €', '340–680 €', '680 €+'], tm: ['~1 Std', '2–3 Std', '4–5 Std', '6+ Std'], walk: 'Min. Fußweg', stop: 'Stopp', min: 'm', off: '10% Rabatt (Beispiel)',
+        spots: { street: ['Street-Zone', 'Hoodies, Denim & Korean Street', 'Sneaker Spot', 'Schuhe & Freizeitjacken', 'Indie Select', 'Caps & Oversize-Shirts'], minimal: ['Showroom Minimal', 'Blazer & neutrale Strickmode', 'Basic Store', 'Hemden & Mäntel im Budget', 'Minimal Leder', 'Schlichte Totes & Gürtel'], vintage: ['Vintage Archiv', '90er-Jacken & Einzelstücke', 'Indie Boutique', 'Kleine Serien & Vintage', 'Retro Ecke', 'Retro-Hemden & Brillen'], acc: ['Brillen & Objekte', 'Koreanische Sonnenbrillen', 'Taschenstudio', 'Umhängetaschen & Leder', 'Silberstudio', 'Handgefertigte Ringe'], outdoor: ['Outdoor Flagship', 'Windbreaker & Funktionsjacken', 'Urban Techwear', 'Wasserabweisend & Trail', 'Active Ecke', 'Rucksäcke & Reise-Caps'], feminine: ['Soft Boutique', 'Feinstrick & Cardigans', 'Kleider Showroom', 'Saisonale Mäntel', 'Schmuck & Schals', 'Ohrringe & kleine Taschen'] }
+      },
+      pl: {
+        tabs: ['Odkrywaj', 'Trasa', 'Kupony', 'Zapisane'], searchPh: 'Wpisz styl lub rzecz', todayBadge: 'TRASA W SEULU NA DZIŚ', openMap: 'Otwórz mapę', saveRoute: 'Zapisz', feedHead: 'Polecane sklepy', viewMap: 'Na mapie →', startNav: 'Start', nextStop: 'Na miejscu · Dalej →', finishNav: 'Gotowe ✓', movingTo: 'Kierunek punkt', readyNav: 'Gotowy do spaceru', wallet: 'Portfel Kuponów', avail: 'Dostępne', used: 'Użyte', useCoupon: 'Pokaż kod', markUsed: 'Oznacz jako użyty', usedDone: 'Użyty', copy: 'Kopiuj', savedStores: 'Zapisane sklepy', savedRoutes: 'Zapisane trasy', emptySaved: 'Kliknij ♡ przy sklepie, aby zapisać tutaj.', settings: 'Ustawienia', langLbl: 'Język', gpsLbl: 'Odśwież lokalizację', pickArea: 'Wybierz okolicę', useGps: '📍 Bieżąca lokalizacja (GPS)', pickBudget: 'Budżet', pickTime: 'Czas', pickLang: 'Język', addCoupon: 'Odbierz kupon', detailRoute: 'Pokaż na trasie', toastSaved: 'Zapisano', toastRemoved: 'Usunięto', toastRouteSaved: 'Trasa zapisana!', toastCopied: 'Skopiowano!', toastCoupon: 'Dodano do portfela', toastDone: 'Trasa ukończona!', gpsOk: 'Najbliższa okolica:', gpsOut: 'Poza Seulem:', gpsNo: 'Brak GPS.',
+        st: { street: 'Street', minimal: 'Minimal', vintage: 'Vintage', acc: 'Torby·Dod', outdoor: 'Outdoor', feminine: 'Delikatny' },
+        ds: { seongdong: 'Seongsu', mapo: 'Hongdae', jung: 'Myeongdong', gangnam: 'Garosugil', yongsan: 'Hannam', jongno: 'Ikseon' },
+        bd: ['≤150 zł', '150–430 zł', '430–880 zł', '880–1.4k zł', '1.4k–2.9k zł', '2.9k zł+'], tm: ['~1 godz', '2–3 godz', '4–5 godz', '6+ godz'], walk: 'min pieszo', stop: 'Punkt', min: 'm', off: '10% Zniżki (Przykład)',
+        spots: { street: ['Strefa Street', 'Bluzy, denim i marki koreańskie', 'Punkt Sneakers', 'Obuwie i kurtki casual', 'Indie Select', 'Czapki i koszulki oversize'], minimal: ['Showroom Minimal', 'Marynarki i neutralne dzianiny', 'Sklep Basic', 'Koszule i płaszcze w budżecie', 'Minimalna Skóra', 'Torby tote i paski'], vintage: ['Archiwum Vintage', 'Kurtki 90s i unikaty', 'Butik Indie', 'Krótkie serie i vintage', 'Kącik Retro', 'Koszule retro i okulary'], acc: ['Strefa Okularów', 'Koreańskie okulary i dodatki', 'Pracownia Toreb', 'Listonoszki i mała skóra', 'Studio Srebra', 'Ręcznie robione pierścionki'], outdoor: ['Outdoor Flagship', 'Wiatrówki i lekkie kurtki', 'Urban Techwear', 'Odzież przeciwdeszczowa', 'Sprzęt Aktywny', 'Plecaki i czapki podróżne'], feminine: ['Delikatny Butik', 'Dzianiny i kardigany', 'Showroom Sukienek', 'Sezonowe płaszcze', 'Biżuteria i Szale', 'Kolczyki i małe torebki'] }
+      }
+    };
+
+    const AREA_GEO = {
+      seongdong: { lat: 37.5445, lng: 127.0560, tag: 'SEONGSU', walkMin: 16, pins: [{x:78,y:185},{x:168,y:105},{x:265,y:165},{x:348,y:92}] },
+      mapo:      { lat: 37.5563, lng: 126.9237, tag: 'HONGDAE', walkMin: 14, pins: [{x:72,y:115},{x:165,y:190},{x:262,y:98},{x:346,y:162}] },
+      jung:      { lat: 37.5636, lng: 126.9826, tag: 'MYEONGDONG', walkMin: 12, pins: [{x:82,y:168},{x:178,y:125},{x:272,y:192},{x:350,y:112}] },
+      gangnam:   { lat: 37.5208, lng: 127.0229, tag: 'GANGNAM', walkMin: 15, pins: [{x:76,y:96},{x:168,y:172},{x:266,y:115},{x:348,y:178}] },
+      yongsan:   { lat: 37.5347, lng: 127.0025, tag: 'HANNAM', walkMin: 15, pins: [{x:80,y:135},{x:175,y:88},{x:268,y:180},{x:344,y:104}] },
+      jongno:    { lat: 37.5735, lng: 126.9896, tag: 'JONGNO', walkMin: 13, pins: [{x:84,y:180},{x:174,y:116},{x:268,y:148},{x:345,y:90}] }
+    };
+
+    const state = {
+      lang: 'en',
+      tab: 'explore',
+      style: 'street',
+      keyword: '',
+      area: 'seongdong',
+      budgetIdx: 2,
+      timeIdx: 1,
+      activePin: 0,
+      navStep: -1, // -1 = ready, 0..N-1 = active stop, N = done
+      couponFilter: 'avail',
+      savedStoreIds: [],
+      savedRoutes: [],
+      coupons: [
+        { id: 'c1', area: 'seongdong', style: 'street', code: 'KSM-SEONGSU-10', used: false },
+        { id: 'c2', area: 'mapo', style: 'vintage', code: 'KSM-HONGDAE-10', used: false },
+        { id: 'c3', area: 'yongsan', style: 'minimal', code: 'KSM-HANNAM-10', used: false }
+      ]
+    };
+
+    function D() { return APP_I18N[state.lang] || APP_I18N.en; }
+
+    function hideSplash() {
+      document.getElementById('splashOverlay').classList.add('hide');
+    }
+    setTimeout(hideSplash, 1150);
+
+    function showToast(msg) {
+      const t = document.getElementById('appToast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function inferStyle(txt) {
+      const t = txt.toLowerCase();
+      if (/blazer|shirt|office|minimal|slack|단정|슬랙스|셔츠|자켓|미니멀|ミニマル|西装/.test(t)) return 'minimal';
+      if (/vintage|retro|archive|thrift|빈티지|구제|레트로|ヴィンテージ|复古/.test(t)) return 'vintage';
+      if (/bag|glass|eyewear|ring|silver|hat|가방|안경|선글라스|반지|모자|バッグ|包/.test(t)) return 'acc';
+      if (/outdoor|wind|padding|tech|아웃도어|바람막이|패딩|アウトドア|冲锋衣/.test(t)) return 'outdoor';
+      if (/dress|knit|skirt|원피스|니트|가디건|ワンピース|连衣裙/.test(t)) return 'feminine';
+      return state.style;
+    }
+
+    function getCurrentStops() {
+      const d = D();
+      const activeStyle = state.keyword ? inferStyle(state.keyword) : state.style;
+      const geo = AREA_GEO[state.area];
+      const sp = d.spots[activeStyle] || d.spots.street;
+      const bonus = d.spots[activeStyle === 'acc' ? 'minimal' : 'acc'];
+      const count = state.timeIdx === 0 ? 2 : (state.timeIdx === 3 ? 4 : 3);
+      const stays = state.timeIdx === 0 ? [20, 20] : (state.timeIdx === 2 ? [75, 65, 60] : (state.timeIdx === 3 ? [90, 80, 70, 60] : [45, 35, 30]));
+      const walk = state.timeIdx === 0 ? Math.max(8, geo.walkMin - 6) : (state.timeIdx === 3 ? geo.walkMin + 10 : geo.walkMin);
+
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const name = i < 3 ? sp[i * 2] : bonus[0];
+        const desc = i < 3 ? sp[i * 2 + 1] : bonus[1];
+        list.push({
+          id: `${state.area}-${activeStyle}-${i}`,
+          index: i,
+          name: `${d.ds[state.area]} · ${name}`,
+          desc,
+          stay: stays[i],
+          pin: geo.pins[i],
+          styleKey: i < 3 ? activeStyle : (activeStyle === 'acc' ? 'minimal' : 'acc')
+        });
+      }
+      const totalMin = stays.reduce((a, b) => a + b, 0) + walk;
+      return { stops: list, totalMin, walk, areaName: d.ds[state.area], activeStyle };
+    }
+
+    function formatDur(mins) {
+      const h = Math.floor(mins / 60), m = mins % 60;
+      if (h === 0) return `${m}${D().min}`;
+      if (state.lang === 'ko') return `${h}시간 ${m}분`;
+      if (state.lang === 'ja' || state.lang.startsWith('zh')) return `${h}h ${m}m`;
+      return `${h}h ${m}m`;
+    }
+
+    function renderAll() {
+      const d = D();
+      const langObj = LANGUAGES.find((l) => l.code === state.lang) || LANGUAGES[0];
+      const plan = getCurrentStops();
+
+      // Header & Tabs
+      document.getElementById('headerAreaText').textContent = plan.areaName;
+      document.getElementById('headerLangCode').textContent = langObj.short;
+      document.getElementById('navExploreTxt').textContent = d.tabs[0];
+      document.getElementById('navMapTxt').textContent = d.tabs[1];
+      document.getElementById('navCouponsTxt').textContent = d.tabs[2];
+      document.getElementById('navSavedTxt').textContent = d.tabs[3];
+
+      // Explore Search & Chips
+      const sInput = document.getElementById('styleSearchInput');
+      sInput.placeholder = d.searchPh;
+      document.getElementById('clearSearchBtn').style.display = state.keyword ? 'block' : 'none';
+
+      document.getElementById('styleChipRow').innerHTML = Object.keys(d.st).map((k) => `
+        <button type="button" class="style-chip ${state.style === k ? 'active' : ''}" onclick="setStyle('${k}')">${d.st[k]}</button>
+      `).join('');
+
+      document.getElementById('pillAreaText').textContent = plan.areaName;
+      document.getElementById('pillBudgetText').textContent = d.bd[state.budgetIdx];
+      document.getElementById('pillTimeText').textContent = d.tm[state.timeIdx];
+
+      // Route Hero Card
+      document.getElementById('routeHeroBadge').textContent = d.todayBadge;
+      const kwLabel = state.keyword ? `"${state.keyword}"` : d.st[plan.activeStyle];
+      document.getElementById('routeHeroTitle').textContent = `${plan.areaName} · ${kwLabel} (${plan.stops.length} ${d.stop})`;
+      document.getElementById('routeHeroMeta').textContent = `${formatDur(plan.totalMin)} · ${plan.walk} ${d.walk} · ${d.bd[state.budgetIdx]}`;
+      document.getElementById('btnOpenMapRoute').textContent = d.openMap;
+      document.getElementById('btnSaveRoute').textContent = d.saveRoute;
+
+      // Explore Feed
+      document.getElementById('feedHeading').textContent = d.feedHead;
+      document.getElementById('feedMapLink').textContent = d.viewMap;
+      document.getElementById('storeFeed').innerHTML = plan.stops.map((s) => renderStoreCard(s)).join('');
+
+      // Map Tab
+      renderMapTab(plan);
+
+      // Coupons Tab
+      renderCouponsTab();
+
+      // Saved Tab
+      renderSavedTab();
+
+      // Badges
+      const availCount = state.coupons.filter((c) => !c.used).length;
+      const cBadge = document.getElementById('couponBadge');
+      cBadge.textContent = availCount;
+      cBadge.classList.toggle('show', availCount > 0);
+
+      const sCount = state.savedStoreIds.length + state.savedRoutes.length;
+      const sBadge = document.getElementById('savedBadge');
+      sBadge.textContent = sCount;
+      sBadge.classList.toggle('show', sCount > 0);
+    }
+
+    function renderStoreCard(s) {
+      const d = D();
+      const isSaved = state.savedStoreIds.includes(s.id);
+      return `
+        <div class="app-store-card" onclick="openStoreSheet('${s.id}')">
+          <div class="store-thumb">
+            <span>0${s.index + 1}</span>
+            <span style="font-size:10px; opacity:.7;">${d.st[s.styleKey]}</span>
+          </div>
+          <div class="store-info">
+            <div class="store-top-row">
+              <span class="store-cat-tag">${d.stop} 0${s.index + 1} · ~${s.stay}${d.min}</span>
+              <button type="button" class="heart-btn ${isSaved ? 'saved' : ''}" onclick="toggleSaveStore(event, '${s.id}')" aria-label="Save">
+                ${isSaved ? '♥' : '♡'}
+              </button>
+            </div>
+            <div class="store-card-title">${s.name}</div>
+            <p class="store-card-desc">${s.desc}</p>
+            <div class="store-tags-row">
+              <span class="meta-pill">${d.bd[state.budgetIdx]}</span>
+              <span class="meta-pill">${d.st[s.styleKey]}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMapTab(plan) {
+      const d = D();
+      document.getElementById('mapAreaPill').textContent = `📍 ${plan.areaName} ▾`;
+      document.getElementById('mapDurationPill').textContent = `${formatDur(plan.totalMin)} (${plan.walk}${d.min})`;
+
+      const pathD = 'M ' + plan.stops.map((s) => `${s.pin.x} ${s.pin.y}`).join(' L ');
+      document.getElementById('appRouteBase').setAttribute('d', pathD);
+      document.getElementById('appRouteAnim').setAttribute('d', pathD);
+
+      document.getElementById('appMapPins').innerHTML = plan.stops.map((s, i) => {
+        const isDone = state.navStep > i;
+        const isActive = state.activePin === i;
+        const fill = isDone ? '#16a34a' : (isActive ? '#5B3DF5' : '#231B2E');
+        return `
+          <g class="map-pin ${isActive ? 'active' : ''}" onclick="focusMapStop(${i})">
+            ${isActive ? `<circle class="pin-pulse" cx="${s.pin.x}" cy="${s.pin.y}" r="15" fill="rgba(91,61,245,0.32)" />` : ''}
+            <circle cx="${s.pin.x}" cy="${s.pin.y}" r="14" fill="${fill}" stroke="#fff" stroke-width="3" />
+            <text x="${s.pin.x}" y="${s.pin.y + 4.5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${isDone ? '✓' : i + 1}</text>
+          </g>
+        `;
+      }).join('');
+
+      const liveTitle = document.getElementById('liveNavTitle');
+      const liveSub = document.getElementById('liveNavSub');
+      const liveBtn = document.getElementById('liveNavBtn');
+
+      if (state.navStep === -1) {
+        liveTitle.textContent = `${plan.areaName} · ${plan.stops.length} ${d.stop}`;
+        liveSub.textContent = d.readyNav;
+        liveBtn.textContent = d.startNav;
+      } else if (state.navStep < plan.stops.length) {
+        const cur = plan.stops[state.navStep];
+        liveTitle.textContent = `${d.movingTo} ${state.navStep + 1}/${plan.stops.length}`;
+        liveSub.textContent = cur.name;
+        liveBtn.textContent = state.navStep === plan.stops.length - 1 ? d.finishNav : d.nextStop;
+      } else {
+        liveTitle.textContent = d.finishNav;
+        liveSub.textContent = plan.areaName;
+        liveBtn.textContent = d.startNav;
+      }
+
+      document.getElementById('routeStopList').innerHTML = plan.stops.map((s, i) => {
+        const isDone = state.navStep > i;
+        const isActive = state.activePin === i;
+        return `
+          <div class="route-stop-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="focusMapStop(${i}); openStoreSheet('${s.id}');">
+            <span class="stop-circle">${isDone ? '✓' : i + 1}</span>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:14px; font-weight:800; color:var(--ink);">${s.name}</div>
+              <div style="font-size:12px; color:var(--sub);">~${s.stay}${d.min} · ${d.st[s.styleKey]}</div>
+            </div>
+            <span style="font-size:12px; color:var(--accent); font-weight:700;">›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCouponsTab() {
+      const d = D();
+      document.getElementById('walletTitle').textContent = d.wallet;
+      document.getElementById('segAvail').textContent = d.avail;
+      document.getElementById('segUsed').textContent = d.used;
+      document.getElementById('segAvail').classList.toggle('active', state.couponFilter === 'avail');
+      document.getElementById('segUsed').classList.toggle('active', state.couponFilter === 'used');
+
+      const filtered = state.coupons.filter((c) => (state.couponFilter === 'avail' ? !c.used : c.used));
+      if (filtered.length === 0) {
+        document.getElementById('couponList').innerHTML = `<div class="saved-empty">${d.emptySaved}</div>`;
+        return;
+      }
+
+      document.getElementById('couponList').innerHTML = filtered.map((c) => `
+        <div class="coupon-card ${c.used ? 'used' : ''}">
+          <div class="coupon-top">
+            <span class="coupon-discount">${d.off}</span>
+            <span class="meta-pill">${d.ds[c.area]}</span>
+          </div>
+          <div class="coupon-place">${d.ds[c.area]} · ${d.st[c.style]}</div>
+          <div class="coupon-note">${c.code}</div>
+          <button type="button" class="btn-use-coupon" onclick="openCouponSheet('${c.id}')">
+            ${c.used ? d.usedDone : d.useCoupon}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderSavedTab() {
+      const d = D();
+      const plan = getCurrentStops();
+      document.getElementById('savedStoresTitle').textContent = d.savedStores;
+      document.getElementById('savedRoutesTitle').textContent = d.savedRoutes;
+      document.getElementById('settingsTitle').textContent = d.settings;
+      document.getElementById('setLangLabel').textContent = d.langLbl;
+      document.getElementById('setLangVal').textContent = `${(LANGUAGES.find((l) => l.code === state.lang) || LANGUAGES[0]).label} ▾`;
+      document.getElementById('setGpsLabel').textContent = d.gpsLbl;
+      document.getElementById('setGpsVal').textContent = `${plan.areaName} ▾`;
+
+      const savedStops = [];
+      Object.keys(AREA_GEO).forEach((areaKey) => {
+        Object.keys(d.st).forEach((stKey) => {
+          [0, 1, 2].forEach((i) => {
+            const id = `${areaKey}-${stKey}-${i}`;
+            if (state.savedStoreIds.includes(id)) {
+              savedStops.push({
+                id,
+                index: i,
+                name: `${d.ds[areaKey]} · ${d.spots[stKey][i * 2]}`,
+                desc: d.spots[stKey][i * 2 + 1],
+                stay: 35,
+                styleKey: stKey
+              });
+            }
+          });
+        });
+      });
+
+      document.getElementById('savedStoresList').innerHTML = savedStops.length
+        ? savedStops.map((s) => renderStoreCard(s)).join('')
+        : `<div class="saved-empty">${d.emptySaved}</div>`;
+
+      document.getElementById('savedRoutesList').innerHTML = state.savedRoutes.length
+        ? state.savedRoutes.map((r) => `
+          <div class="app-store-card" onclick="loadSavedRoute('${r.area}', '${r.style}', ${r.budgetIdx}, ${r.timeIdx})">
+            <div class="store-info">
+              <div class="store-card-title">📍 ${d.ds[r.area]} · ${d.st[r.style]}</div>
+              <div class="store-tags-row">
+                <span class="meta-pill">${d.bd[r.budgetIdx]}</span>
+                <span class="meta-pill">${d.tm[r.timeIdx]}</span>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="saved-empty">${d.emptySaved}</div>`;
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+      document.getElementById('appBody').scrollTop = 0;
+    }
+
+    function onSearchType() {
+      state.keyword = document.getElementById('styleSearchInput').value.trim();
+      state.navStep = -1;
+      renderAll();
+    }
+
+    function clearSearch() {
+      state.keyword = '';
+      document.getElementById('styleSearchInput').value = '';
+      renderAll();
+    }
+
+    function setStyle(k) {
+      state.style = k;
+      state.navStep = -1;
+      state.activePin = 0;
+      renderAll();
+    }
+
+    function focusMapStop(i) {
+      state.activePin = i;
+      renderMapTab(getCurrentStops());
+    }
+
+    function advanceRouteStep() {
+      const plan = getCurrentStops();
+      if (state.navStep === -1) {
+        state.navStep = 0;
+        state.activePin = 0;
+      } else if (state.navStep < plan.stops.length - 1) {
+        state.navStep += 1;
+        state.activePin = state.navStep;
+      } else if (state.navStep === plan.stops.length - 1) {
+        state.navStep = plan.stops.length;
+        showToast(D().toastDone);
+      } else {
+        state.navStep = -1;
+        state.activePin = 0;
+      }
+      renderMapTab(plan);
+    }
+
+    function toggleSaveStore(e, id) {
+      e.stopPropagation();
+      if (state.savedStoreIds.includes(id)) {
+        state.savedStoreIds = state.savedStoreIds.filter((x) => x !== id);
+        showToast(D().toastRemoved);
+      } else {
+        state.savedStoreIds.push(id);
+        showToast(D().toastSaved);
+      }
+      renderAll();
+    }
+
+    function saveCurrentRoute() {
+      const exists = state.savedRoutes.some((r) => r.area === state.area && r.style === state.style && r.timeIdx === state.timeIdx);
+      if (!exists) {
+        state.savedRoutes.unshift({ area: state.area, style: state.style, budgetIdx: state.budgetIdx, timeIdx: state.timeIdx });
+      }
+      showToast(D().toastRouteSaved);
+      renderAll();
+    }
+
+    function loadSavedRoute(area, style, bIdx, tIdx) {
+      state.area = area;
+      state.style = style;
+      state.budgetIdx = bIdx;
+      state.timeIdx = tIdx;
+      state.navStep = -1;
+      renderAll();
+      switchTab('map');
+    }
+
+    function setCouponFilter(f) {
+      state.couponFilter = f;
+      renderCouponsTab();
+    }
+
+    // 바텀 시트 제어
+    function openSheet(html) {
+      document.getElementById('sheetBody').innerHTML = html;
+      document.getElementById('sheetBackdrop').classList.add('open');
+      document.getElementById('bottomSheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      document.getElementById('bottomSheet').classList.remove('open');
+    }
+
+    function openAreaSheet() {
+      const d = D();
+      openSheet(`
+        <h3 class="sheet-title">${d.pickArea}</h3>
+        <div class="sheet-opt-list">
+          <button type="button" class="sheet-opt-btn" style="border-color:var(--accent); color:var(--accent);" onclick="requestGpsFromApp()">${d.useGps}</button>
+          ${Object.keys(AREA_GEO).map((k) => `
+            <button type="button" class="sheet-opt-btn ${state.area === k ? 'selected' : ''}" onclick="state.area='${k}'; state.navStep=-1; closeSheet(); renderAll();">
+              <span>${d.ds[k]}</span>
+              <span>${state.area === k ? '✓' : ''}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openBudgetSheet() {
+      const d = D();
+      openSheet(`
+        <h3 class="sheet-title">${d.pickBudget}</h3>
+        <div class="sheet-opt-list">
+          ${d.bd.map((lbl, idx) => `
+            <button type="button" class="sheet-opt-btn ${state.budgetIdx === idx ? 'selected' : ''}" onclick="state.budgetIdx=${idx}; closeSheet(); renderAll();">
+              <span>${lbl}</span>
+              <span>${state.budgetIdx === idx ? '✓' : ''}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openTimeSheet() {
+      const d = D();
+      openSheet(`
+        <h3 class="sheet-title">${d.pickTime}</h3>
+        <div class="sheet-opt-list">
+          ${d.tm.map((lbl, idx) => `
+            <button type="button" class="sheet-opt-btn ${state.timeIdx === idx ? 'selected' : ''}" onclick="state.timeIdx=${idx}; state.navStep=-1; closeSheet(); renderAll();">
+              <span>${lbl}</span>
+              <span>${state.timeIdx === idx ? '✓' : ''}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openLangSheet() {
+      const d = D();
+      openSheet(`
+        <h3 class="sheet-title">${d.pickLang}</h3>
+        <div class="sheet-lang-grid">
+          ${LANGUAGES.map((l) => `
+            <button type="button" class="sheet-opt-btn ${state.lang === l.code ? 'selected' : ''}" style="padding:10px 12px; font-size:13px;" onclick="state.lang='${l.code}'; document.documentElement.lang='${l.code}'; closeSheet(); renderAll();">
+              <span>${l.label}</span>
+              <span style="font-size:10px; opacity:.7;">${l.short}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openStoreSheet(id) {
+      const d = D();
+      const parts = id.split('-');
+      const areaKey = parts[0], stKey = parts[1], idx = Number(parts[2] || 0);
+      const name = `${d.ds[areaKey]} · ${d.spots[stKey][idx * 2]}`;
+      const desc = d.spots[stKey][idx * 2 + 1];
+
+      openSheet(`
+        <div style="font-size:11.5px; font-weight:800; color:var(--accent); margin-bottom:4px;">${d.ds[areaKey]} · ${d.st[stKey]}</div>
+        <h3 class="sheet-title" style="margin-bottom:8px;">${name}</h3>
+        <p style="font-size:14px; color:var(--sub); line-height:1.55; margin-bottom:16px;">${desc}</p>
+        <div style="display:flex; gap:8px; margin-bottom:18px;">
+          <span class="meta-pill">${d.bd[state.budgetIdx]}</span>
+          <span class="meta-pill">${d.off}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-use-coupon" style="background:var(--accent);" onclick="claimStoreCoupon('${areaKey}', '${stKey}')">${d.addCoupon}</button>
+          <button type="button" class="btn-use-coupon" onclick="state.area='${areaKey}'; state.activePin=${idx}; closeSheet(); renderAll(); switchTab('map');">${d.detailRoute}</button>
+        </div>
+      `);
+    }
+
+    function claimStoreCoupon(areaKey, stKey) {
+      const code = `KSM-${AREA_GEO[areaKey].tag}-${stKey.toUpperCase()}`;
+      if (!state.coupons.some((c) => c.code === code)) {
+        state.coupons.unshift({ id: 'c-' + Date.now(), area: areaKey, style: stKey, code, used: false });
+      }
+      closeSheet();
+      renderAll();
+      showToast(D().toastCoupon);
+    }
+
+    function openCouponSheet(cid) {
+      const d = D();
+      const c = state.coupons.find((x) => x.id === cid);
+      if (!c) return;
+      openSheet(`
+        <div style="text-align:center;">
+          <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px;">${d.ds[c.area]} · ${d.st[c.style]}</div>
+          <h3 class="sheet-title" style="margin-bottom:14px;">${d.off}</h3>
+          <div style="background:var(--lav); padding:20px; border-radius:16px; margin-bottom:14px;">
+            <svg width="120" height="120" viewBox="0 0 120 120" style="margin:0 auto 10px; display:block; background:#fff; padding:8px; border-radius:10px;">
+              <rect x="10" y="10" width="30" height="30" fill="#231B2E"/><rect x="16" y="16" width="18" height="18" fill="#fff"/><rect x="20" y="20" width="10" height="10" fill="#231B2E"/>
+              <rect x="80" y="10" width="30" height="30" fill="#231B2E"/><rect x="86" y="16" width="18" height="18" fill="#fff"/><rect x="90" y="20" width="10" height="10" fill="#231B2E"/>
+              <rect x="10" y="80" width="30" height="30" fill="#231B2E"/><rect x="16" y="86" width="18" height="18" fill="#fff"/><rect x="20" y="90" width="10" height="10" fill="#231B2E"/>
+              <rect x="48" y="14" width="10" height="10" fill="#5B3DF5"/><rect x="64" y="24" width="10" height="18" fill="#231B2E"/>
+              <rect x="48" y="48" width="24" height="24" fill="#5B3DF5"/><rect x="14" y="52" width="22" height="14" fill="#231B2E"/>
+              <rect x="82" y="54" width="24" height="12" fill="#231B2E"/><rect x="52" y="84" width="18" height="22" fill="#231B2E"/><rect x="80" y="80" width="26" height="26" fill="#231B2E"/>
+            </svg>
+            <div style="font-family:monospace; font-size:17px; font-weight:800; color:var(--ink); letter-spacing:0.06em;">${c.code}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
+            <button type="button" class="btn-use-coupon" style="background:var(--surface); color:var(--ink); border:1px solid var(--line);" onclick="copyCode('${c.code}')">${d.copy}</button>
+            <button type="button" class="btn-use-coupon" style="background:${c.used ? 'var(--muted)' : 'var(--accent)'};" onclick="markCouponUsed('${c.id}')">${c.used ? d.usedDone : d.markUsed}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyCode(code) {
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      showToast(D().toastCopied);
+    }
+
+    function markCouponUsed(cid) {
+      const c = state.coupons.find((x) => x.id === cid);
+      if (c) c.used = true;
+      closeSheet();
+      renderCouponsTab();
+      renderAll();
+    }
+
+    function requestGpsFromApp() {
+      const d = D();
+      if (!navigator.geolocation) {
+        showToast(d.gpsNo);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const inSeoul = latitude >= 37.41 && latitude <= 37.70 && longitude >= 126.76 && longitude <= 127.19;
+          let closest = 'seongdong', minD = Infinity;
+          Object.entries(AREA_GEO).forEach(([k, g]) => {
+            const dist = Math.pow(latitude - g.lat, 2) + Math.pow(longitude - g.lng, 2);
+            if (dist < minD) { minD = dist; closest = k; }
+          });
+          state.area = closest;
+          state.navStep = -1;
+          closeSheet();
+          renderAll();
+          showToast(`${inSeoul ? d.gpsOk : d.gpsOut} ${d.ds[closest]}`);
+        },
+        () => {
+          closeSheet();
+          showToast(d.gpsNo);
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
