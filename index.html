@@ -1,32 +1,36 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>몽골어 AI 쇼핑 가이드 — 시범 MVP (PC)</title>
+  <title>Kstylemate — Find Your Seoul Style & Shopping Route</title>
 
-  <!-- 첨부 이미지와 동일한 Pretendard 폰트 + 몽골어 키릴 문자용 Noto Sans -->
+  <!-- Pretendard Variable + 다국어 문자 지원을 위한 Noto Sans -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --blue-vivid: #0066ff;
-      --blue-deep: #0050d4;
-      --blue-sky: #cce3ff;
-      --blue-ice: #eef5ff;
-      --blue-border: #bfd9ff;
+      /* Kstylemate 로고 이미지 기반 팔레트 */
+      --brand-ink: #231b2e;
+      --brand-ink-soft: #3a2f4a;
+      --brand-lavender: #efedf8;
+      --brand-lavender-deep: #e2ddf4;
+      --accent: #5b3df5;
+      --accent-hover: #492be0;
+      --accent-soft: #f2efff;
+      --accent-border: #d5ccff;
 
       --bg-page: #ffffff;
-      --bg-subtle: #f6f8fc;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --bg-subtle: #f8f7fc;
+      --text-main: #1d1726;
+      --text-sub: #575066;
+      --text-muted: #7e778f;
+      --border: #e6e2f2;
+      --border-strong: #cfc8e4;
 
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
@@ -35,13 +39,13 @@
       --success-border: #bbf7d0;
       --success-text: #166534;
 
-      --container-max: 1140px;
-      --radius-xl: 22px;
+      --container-max: 1180px;
+      --radius-xl: 24px;
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
 
-      --font-sans: "Pretendard Variable", Pretendard, "Noto Sans", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --font-sans: "Pretendard Variable", Pretendard, "Noto Sans", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     }
 
     * {
@@ -75,100 +79,162 @@
       padding: 0 28px;
     }
 
-    /* 1. PC 플로팅 내비게이션 (로그인·결제 제외, 스크롤 진행률 포함) */
+    /* 1. 플로팅 내비게이션 (우측 상단 18개 언어 선택 포함, 로그인·결제 제외) */
     .floating-nav-wrap {
       position: fixed;
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 48px);
-      max-width: 1084px;
-      z-index: 50;
+      max-width: 1132px;
+      z-index: 60;
       pointer-events: none;
     }
 
     .floating-nav {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 12px 32px rgba(0, 42, 115, 0.12);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 36px rgba(35, 27, 46, 0.09);
       border-radius: 999px;
-      padding: 10px 14px 10px 20px;
+      padding: 9px 12px 9px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       position: relative;
-      overflow: hidden;
     }
 
     .nav-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-decoration: none;
-      color: var(--text-main);
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-logo-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--blue-vivid);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: var(--brand-ink);
       flex-shrink: 0;
     }
 
-    .nav-tag {
-      font-size: 11px;
+    .nav-wordmark {
+      font-size: 18px;
       font-weight: 600;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
+      letter-spacing: -0.03em;
+      color: var(--brand-ink);
+      line-height: 1;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nav-pill {
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-sub);
       padding: 7px 14px;
       border-radius: 999px;
-      transition: all 0.2s ease;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
     }
 
     .nav-pill:hover {
-      color: var(--blue-vivid);
-      background: var(--blue-ice);
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .nav-pill.active {
-      background: var(--blue-vivid);
+      background: var(--brand-ink);
       color: #ffffff;
     }
 
+    /* 우측 상단 언어 선택기 */
+    .lang-picker {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--brand-ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(91, 61, 245, 0.14);
+    }
+
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: 280px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 44px rgba(35, 27, 46, 0.16);
+      padding: 10px;
+      z-index: 80;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .lang-dropdown.open {
+      display: grid;
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lang-option {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-option:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .lang-option.active {
+      background: var(--brand-ink);
+      color: #ffffff;
+    }
+
+    /* 플로팅 네비 하단 진행 바 */
     .scroll-progress-bar {
       position: absolute;
-      left: 24px;
-      right: 24px;
+      left: 26px;
+      right: 26px;
       bottom: 0;
       height: 2.5px;
-      background: rgba(0, 102, 255, 0.12);
+      background: rgba(35, 27, 46, 0.08);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -176,8 +242,8 @@
     .scroll-progress-fill {
       width: 0%;
       height: 100%;
-      background: var(--blue-vivid);
-      transition: width 0.1s linear;
+      background: linear-gradient(90deg, var(--accent), #9b82ff);
+      transition: width 0.08s linear;
     }
 
     section {
@@ -185,29 +251,56 @@
       position: relative;
     }
 
-    /* 2. PC 히어로 섹션 (첨부 이미지 구도: 좌측 빅 히어로 타입 · 우측 원형 받침대 위 티셔츠) */
+    /* 2. 역동적 빅 히어로 섹션 (라벤더 스튜디오 캔버스 + 패럴랙스 오브제) */
     .hero {
-      background: linear-gradient(145deg, #0072ff 0%, #0058e6 100%);
-      color: #ffffff;
-      padding: 132px 0 68px;
+      background: radial-gradient(circle at 82% 24%, #ffffff 0%, var(--brand-lavender) 48%, #e4dff5 100%);
+      color: var(--brand-ink);
+      padding: 138px 0 74px;
       position: relative;
       overflow: hidden;
+    }
+
+    /* 역동적 배경 엠비언트 오브 */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(50px);
+      pointer-events: none;
+      opacity: 0.55;
+      animation: orbDrift 9s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: rgba(91, 61, 245, 0.16);
+      top: -60px;
+      right: 10%;
+    }
+
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      background: rgba(168, 148, 255, 0.25);
+      bottom: -40px;
+      left: 6%;
+      animation-delay: -4s;
     }
 
     .hero-dots {
       position: absolute;
       right: 4%;
       bottom: 24px;
-      width: 300px;
-      height: 150px;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.24) 2.2px, transparent 2.2px);
+      width: 280px;
+      height: 140px;
+      background-image: radial-gradient(rgba(35, 27, 46, 0.13) 2px, transparent 2px);
       background-size: 20px 20px;
       pointer-events: none;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.9fr;
+      grid-template-columns: 1.25fr 0.95fr;
       gap: 48px;
       align-items: center;
       position: relative;
@@ -218,142 +311,233 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid var(--accent-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(91, 61, 245, 0.08);
+      margin-bottom: 20px;
       opacity: 0;
-      transform: translateY(12px);
-      animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+      transform: translateY(16px);
+      animation: kineticUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
     }
 
     .live-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #93c5fd;
-      box-shadow: 0 0 0 0 rgba(147, 197, 253, 0.75);
-      animation: pulseDot 2s infinite;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(91, 61, 245, 0.6);
+      animation: pulseDot 1.9s infinite;
     }
 
     /* 빅 히어로 타입 효과 */
     .hero-big-type {
-      font-size: clamp(36px, 4vw, 52px);
+      font-size: clamp(36px, 4.2vw, 54px);
       font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: -0.03em;
+      line-height: 1.18;
+      letter-spacing: -0.035em;
       word-break: keep-all;
       margin-bottom: 20px;
+      color: var(--brand-ink);
+    }
+
+    .hero-line-mask {
+      overflow: hidden;
+      display: block;
     }
 
     .hero-line {
       display: block;
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(105%);
     }
 
-    .hero-line:nth-child(1) {
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    .hero-line-mask:nth-child(1) .hero-line {
+      animation: kineticSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
     }
 
-    .hero-line:nth-child(2) {
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+    .hero-line-mask:nth-child(2) .hero-line {
+      animation: kineticSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
     }
 
-    .hero-line:nth-child(3) {
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    .hero-line-mask:nth-child(3) .hero-line {
+      animation: kineticSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
     }
 
-    .hero-highlight {
-      display: inline-block;
-      color: #ffffff;
-      background: linear-gradient(transparent 64%, rgba(255, 255, 255, 0.24) 64%);
-      padding-right: 6px;
+    .hero-gradient-text {
+      background: linear-gradient(95deg, var(--brand-ink) 0%, var(--accent) 55%, #8268ff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 5s ease infinite;
     }
 
     .hero-sub {
       font-size: 18px;
       font-weight: 400;
       line-height: 1.65;
-      color: rgba(255, 255, 255, 0.92);
+      color: var(--text-sub);
       max-width: 560px;
       word-break: keep-all;
-      margin-bottom: 32px;
+      margin-bottom: 30px;
       opacity: 0;
       transform: translateY(14px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+      animation: kineticUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
     }
 
     .hero-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
       opacity: 0;
       transform: translateY(14px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+      animation: kineticUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.48s forwards;
     }
 
     .hero-cta-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       padding: 0 28px;
       min-height: 54px;
-      background: #ffffff;
-      color: var(--blue-vivid);
-      font-size: 16px;
+      background: var(--brand-ink);
+      color: #ffffff;
+      font-size: 15.5px;
       font-weight: 800;
       text-decoration: none;
       border-radius: var(--radius-md);
-      box-shadow: 0 12px 28px rgba(0, 34, 102, 0.24);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 14px 28px rgba(35, 27, 46, 0.2);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
     }
 
     .hero-cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 32px rgba(0, 34, 102, 0.3);
+      background: var(--accent);
+      transform: translateY(-3px) scale(1.015);
+    }
+
+    .hero-cta-btn .arrow-slide {
+      transition: transform 0.25s ease;
+    }
+
+    .hero-cta-btn:hover .arrow-slide {
+      transform: translateY(3px);
     }
 
     .hero-secondary-link {
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--brand-ink);
       text-decoration: none;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      transition: background-color 0.15s ease;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(35, 27, 46, 0.14);
+      background: rgba(255, 255, 255, 0.72);
+      transition: all 0.2s ease;
     }
 
     .hero-secondary-link:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: #ffffff;
+      border-color: var(--brand-ink);
     }
 
-    /* 우측 원형 받침대 + 심플 티셔츠 일러스트 */
-    .hero-visual {
+    /* 우측 인터랙티브 패럴랙스 히어로 스테이지 */
+    .hero-stage {
+      position: relative;
+      min-height: 360px;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      perspective: 900px;
       opacity: 0;
-      transform: translateY(18px);
-      animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+      transform: scale(0.94);
+      animation: stageAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
     }
 
-    .shirt-svg {
-      width: 100%;
-      max-width: 350px;
-      height: auto;
-      overflow: visible;
+    .stage-ring {
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(91, 61, 245, 0.26);
+      animation: spinSlow 24s linear infinite;
     }
 
-    .shirt-float {
-      animation: floatShirt 3.4s ease-in-out infinite;
-      transform-origin: center;
+    .stage-ring-inner {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 24px 50px rgba(35, 27, 46, 0.08);
     }
 
-    .shirt-shadow {
-      animation: pulseShadow 3.4s ease-in-out infinite;
-      transform-origin: 110px 108px;
+    .stage-k-center {
+      position: relative;
+      z-index: 3;
+      width: 152px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease-out;
+      filter: drop-shadow(0 18px 28px rgba(35, 27, 46, 0.15));
+    }
+
+    /* 주변을 궤도처럼 떠다니는 미니 기능 카드 */
+    .float-chip {
+      position: absolute;
+      z-index: 4;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 14px 30px rgba(35, 27, 46, 0.11);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--brand-ink);
+      white-space: nowrap;
+      transition: transform 0.2s ease-out;
+    }
+
+    .chip-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chip-top-left {
+      top: 26px;
+      left: 6px;
+      animation: floatBobA 4.2s ease-in-out infinite;
+    }
+
+    .chip-mid-right {
+      top: 136px;
+      right: -8px;
+      animation: floatBobB 4.8s ease-in-out infinite;
+    }
+
+    .chip-bottom-left {
+      bottom: 24px;
+      left: 24px;
+      animation: floatBobA 5.2s ease-in-out infinite reverse;
     }
 
     /* 모션 큐: 스크롤 유도 */
@@ -362,58 +546,65 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 46px;
-      color: rgba(255, 255, 255, 0.8);
+      margin-top: 42px;
+      color: var(--text-sub);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       position: relative;
       z-index: 2;
     }
 
     .scroll-cue-arrow {
-      display: inline-block;
-      animation: bounceCue 1.6s ease-in-out infinite;
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      align-items: center;
+      justify-content: center;
+      animation: bounceCue 1.5s ease-in-out infinite;
     }
 
-    /* 스크롤 스토리텔링 Reveal */
+    /* 스크롤 스토리텔링 Reveal (역동적 스태거) */
     .story-reveal {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(34px) scale(0.98);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .story-reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     .section-pad {
-      padding: 84px 0;
+      padding: 86px 0;
     }
 
     .chapter-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
-      color: var(--blue-vivid);
-      background: var(--blue-ice);
-      padding: 6px 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 13px;
       border-radius: 999px;
       margin-bottom: 14px;
     }
 
     .section-heading {
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 800;
       letter-spacing: -0.025em;
-      color: var(--text-main);
+      color: var(--brand-ink);
       margin-bottom: 28px;
       word-break: keep-all;
     }
 
-    /* 3. Problem: PC 2열 인터랙티브 카드 */
+    /* 3. Problem: 인터랙티브 카드 */
     .problem-section {
       background: var(--bg-page);
       border-bottom: 1px solid var(--border);
@@ -429,25 +620,26 @@
       background: var(--bg-subtle);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 28px;
+      padding: 30px;
       cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
       display: flex;
       flex-direction: column;
       gap: 18px;
       user-select: none;
+      transform-style: preserve-3d;
     }
 
     .interactive-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--blue-border);
-      box-shadow: 0 14px 30px rgba(0, 102, 255, 0.08);
+      transform: translateY(-6px);
+      border-color: var(--accent-border);
+      box-shadow: 0 18px 36px rgba(91, 61, 245, 0.1);
     }
 
     .interactive-card.is-active {
-      background: var(--blue-ice);
-      border-color: var(--blue-vivid);
-      box-shadow: 0 14px 32px rgba(0, 102, 255, 0.12);
+      background: var(--brand-lavender);
+      border-color: var(--accent);
+      box-shadow: 0 18px 38px rgba(91, 61, 245, 0.14);
     }
 
     .card-top-row {
@@ -457,32 +649,33 @@
     }
 
     .card-icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       background: #ffffff;
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--blue-vivid);
-      transition: background-color 0.2s ease, color 0.2s ease;
+      color: var(--accent);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .interactive-card.is-active .card-icon-box {
-      background: var(--blue-vivid);
+      background: var(--brand-ink);
       color: #ffffff;
-      border-color: var(--blue-vivid);
+      border-color: var(--brand-ink);
+      transform: scale(1.06) rotate(-4deg);
     }
 
     .card-index {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-muted);
     }
 
     .interactive-card.is-active .card-index {
-      color: var(--blue-vivid);
+      color: var(--accent);
     }
 
     .card-copy {
@@ -493,7 +686,7 @@
       word-break: keep-all;
     }
 
-    /* 4. How it works: PC 3열 가로 스토리텔링 타임라인 */
+    /* 4. How it works: 3열 스토리 스텝퍼 */
     .how-section {
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
@@ -509,11 +702,11 @@
     .story-steps-grid::before {
       content: "";
       position: absolute;
-      left: 40px;
-      right: 40px;
-      top: 42px;
-      height: 2px;
-      background: var(--border-strong);
+      left: 50px;
+      right: 50px;
+      top: 44px;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--border-strong) 100%);
       z-index: 0;
     }
 
@@ -528,39 +721,40 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
     }
 
     .story-step-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--blue-border);
-      box-shadow: 0 14px 28px rgba(0, 102, 255, 0.08);
+      transform: translateY(-6px);
+      border-color: var(--accent-border);
+      box-shadow: 0 16px 32px rgba(35, 27, 46, 0.08);
     }
 
     .story-step-card.is-active {
-      border-color: var(--blue-vivid);
-      box-shadow: 0 14px 30px rgba(0, 102, 255, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px rgba(91, 61, 245, 0.14);
     }
 
     .step-badge {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: var(--blue-ice);
+      background: var(--brand-lavender);
       border: 3px solid #ffffff;
-      color: var(--blue-vivid);
+      color: var(--brand-ink);
       font-size: 14px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .story-step-card.is-active .step-badge {
-      background: var(--blue-vivid);
+      background: var(--accent);
       color: #ffffff;
-      box-shadow: 0 0 0 5px rgba(0, 102, 255, 0.16);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 6px rgba(91, 61, 245, 0.16);
     }
 
     .step-body {
@@ -571,7 +765,7 @@
       word-break: keep-all;
     }
 
-    /* 5. 핵심 작동 기능: PC 2열 분할 워크벤치 (좌측 입력 · 우측 실시간 결과) */
+    /* 5. 핵심 작동 기능: 스타일 + 위치동의/구선택 -> 지도 추천 + 코스 + 쿠폰 */
     .tool-section {
       background: var(--bg-page);
       border-bottom: 1px solid var(--border);
@@ -579,7 +773,7 @@
 
     .workbench-grid {
       display: grid;
-      grid-template-columns: 5fr 6fr;
+      grid-template-columns: 5fr 6.5fr;
       gap: 28px;
       align-items: start;
     }
@@ -595,7 +789,7 @@
       font-size: 18px;
       font-weight: 800;
       margin-bottom: 18px;
-      color: var(--text-main);
+      color: var(--brand-ink);
     }
 
     .form-group {
@@ -607,7 +801,7 @@
       font-size: 14px;
       font-weight: 700;
       margin-bottom: 8px;
-      color: var(--text-main);
+      color: var(--brand-ink);
     }
 
     .form-helper {
@@ -618,145 +812,190 @@
       margin-top: 2px;
     }
 
-    .family-list {
+    /* 스타일 선택 그리드 */
+    .style-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .family-row {
-      background: var(--bg-page);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .family-row.active {
-      border-color: var(--blue-vivid);
-      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.08);
-    }
-
-    .checkbox-wrap {
-      display: flex;
-      align-items: center;
       gap: 8px;
+    }
+
+    .style-card-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      text-align: left;
       cursor: pointer;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 26px;
-    }
-
-    .checkbox-wrap input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--blue-vivid);
-      cursor: pointer;
-    }
-
-    .style-select-wrap {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      display: none;
-    }
-
-    .family-row.active .style-select-wrap {
-      display: block;
-      animation: fadeSlideIn 0.25s ease;
-    }
-
-    .style-pills {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 3px;
     }
 
-    .style-pill {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-page);
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 8px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
+    .style-card-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
     }
 
-    .style-pill:hover {
-      border-color: var(--blue-vivid);
+    .style-card-btn.selected {
+      background: var(--brand-lavender);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(91, 61, 245, 0.12);
     }
 
-    .style-pill.selected {
-      background: var(--blue-ice);
-      border-color: var(--blue-vivid);
-      color: var(--blue-vivid);
+    .style-card-title {
+      font-size: 13px;
       font-weight: 700;
+      color: var(--brand-ink);
     }
 
-    .two-col-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .style-card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     .text-input {
       width: 100%;
-      min-height: 48px;
+      min-height: 46px;
       padding: 10px 14px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 500;
       border: 1.5px solid var(--border-strong);
       border-radius: var(--radius-md);
-      background: var(--bg-page);
+      background: #ffffff;
       color: var(--text-main);
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .text-input:focus {
-      border-color: var(--blue-vivid);
-      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(91, 61, 245, 0.14);
     }
 
-    .unit-label {
-      font-size: 14px;
+    /* 위치 동의 vs 서울 구 선택 */
+    .location-mode-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .gps-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--text-sub);
-      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
     }
 
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .gps-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .gps-status {
+      display: none;
       margin-top: 8px;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      line-height: 1.45;
     }
 
-    .preset-btn {
+    .gps-status.visible {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .divider-or {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 12px 0 10px;
+      position: relative;
+    }
+
+    .divider-or::before,
+    .divider-or::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 34%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-or::before { left: 0; }
+    .divider-or::after { right: 0; }
+
+    .district-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .district-pill {
       border: 1px solid var(--border-strong);
       background: var(--bg-page);
       color: var(--text-sub);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.15s ease;
+      text-align: center;
+      transition: all 0.18s ease;
     }
 
-    .preset-btn:hover {
-      border-color: var(--blue-vivid);
-      color: var(--blue-vivid);
+    .district-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .district-pill.selected {
+      background: var(--brand-ink);
+      border-color: var(--brand-ink);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* 예산 칩 */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-btn.selected {
+      background: var(--brand-ink);
+      border-color: var(--brand-ink);
+      color: #ffffff;
     }
 
     .btn-primary {
@@ -765,20 +1004,20 @@
       padding: 0 22px;
       border: none;
       border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #0070ff 0%, #0058e6 100%);
+      background: linear-gradient(135deg, var(--brand-ink) 0%, var(--accent) 100%);
       color: #ffffff;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 102, 255, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 10px 24px rgba(91, 61, 245, 0.24);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
     }
 
     .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 24px rgba(0, 102, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(91, 61, 245, 0.32);
     }
 
     .btn-primary:active {
@@ -792,28 +1031,17 @@
       left: -100%;
       width: 55%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
-      animation: sheenCue 3.6s infinite;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      animation: sheenCue 3.4s infinite;
     }
 
-    .error-msg {
-      display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      font-size: 13px;
-      border-radius: var(--radius-sm);
-    }
-
-    /* 우측 결과 패널 */
+    /* 우측 결과 워크벤치 (인터랙티브 지도 + 코스 + 쿠폰) */
     .result-panel {
-      background: var(--bg-page);
+      background: #ffffff;
       border: 1.5px solid var(--border);
       border-radius: var(--radius-xl);
-      padding: 26px;
-      min-height: 440px;
+      padding: 24px;
+      min-height: 540px;
       display: flex;
       flex-direction: column;
     }
@@ -831,26 +1059,14 @@
     }
 
     .empty-icon-circle {
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background: var(--blue-ice);
-      color: var(--blue-vivid);
+      background: var(--brand-lavender);
+      color: var(--brand-ink);
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .result-empty-state h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .result-empty-state p {
-      font-size: 14px;
-      max-width: 340px;
-      word-break: keep-all;
     }
 
     .result-area {
@@ -859,158 +1075,247 @@
 
     .result-area.visible {
       display: block;
-      animation: fadeSlideIn 0.35s ease;
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .result-top {
+    .course-meta-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--brand-lavender);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
       margin-bottom: 14px;
     }
 
-    .result-heading {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .toggle-ko-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-page);
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .toggle-ko-btn.active {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    .result-summary-card {
-      background: var(--blue-ice);
-      border: 1px solid var(--blue-border);
-      border-radius: var(--radius-md);
-      padding: 15px;
-      margin-bottom: 16px;
+    .course-meta-title {
       font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-ink);
     }
 
-    .mn-text {
-      color: var(--text-main);
-      font-weight: 500;
-      word-break: keep-all;
-    }
-
-    .ko-sub {
-      display: none;
-      margin-top: 7px;
+    .course-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12.5px;
-      color: var(--text-sub);
-      background: rgba(255, 255, 255, 0.88);
-      padding: 7px 10px;
-      border-radius: 8px;
-      word-break: keep-all;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 5px 11px;
+      border-radius: 999px;
     }
 
-    .show-ko .ko-sub {
+    /* 인터랙티브 SVG 지도 박스 */
+    .map-canvas-wrap {
+      position: relative;
+      background: #f5f3fc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .map-district-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand-ink);
+      z-index: 4;
+    }
+
+    .map-svg {
       display: block;
+      width: 100%;
+      height: 220px;
     }
 
+    .route-animated-path {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.6s linear infinite;
+    }
+
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-pin:hover,
+    .map-pin.active {
+      transform: scale(1.22);
+    }
+
+    .pin-radar {
+      animation: pinPulse 2s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* 코스 매장 카드 */
     .store-cards {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
     .store-card {
       background: var(--bg-subtle);
       border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .store-card:hover {
-      transform: translateY(-2px);
-      background: var(--bg-page);
-      border-color: var(--blue-vivid);
-      box-shadow: 0 8px 20px rgba(0, 102, 255, 0.08);
+    .store-card:hover,
+    .store-card.active {
+      transform: translateX(4px);
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(91, 61, 245, 0.1);
     }
 
-    .store-header {
+    .store-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
-    .store-order-badge {
-      display: inline-block;
-      font-size: 12px;
+    .stop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 800;
-      color: #ffffff;
-      background: var(--blue-vivid);
-      padding: 4px 10px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
-    .store-target {
+    .stop-time {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
     }
 
     .store-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 10px;
-    }
-
-    .store-detail-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .store-detail-block {
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .detail-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--blue-vivid);
+      color: var(--brand-ink);
       margin-bottom: 3px;
+    }
+
+    .store-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* 쿠폰 발급 영역 */
+    .coupon-box {
+      border: 1.5px dashed var(--accent);
+      background: linear-gradient(135deg, #faf8ff 0%, #f1edff 100%);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .coupon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .coupon-info strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--brand-ink);
+    }
+
+    .coupon-info span {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .btn-coupon {
+      border: none;
+      background: var(--brand-ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-coupon:hover {
+      background: var(--accent);
+      transform: scale(1.04);
+    }
+
+    .issued-ticket {
+      display: none;
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .issued-ticket.visible {
+      display: flex;
+      animation: ticketStamp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ticket-code {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .copy-code-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--brand-ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
     .transparency-box {
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
       border-radius: var(--radius-md);
-      padding: 13px 15px;
-      font-size: 12.5px;
+      padding: 11px 14px;
+      font-size: 12px;
       color: var(--warn-text);
-      line-height: 1.6;
-      margin-bottom: 14px;
-    }
-
-    .transparency-box strong {
-      display: block;
-      margin-bottom: 4px;
+      line-height: 1.55;
+      margin-bottom: 12px;
     }
 
     .btn-to-cta {
@@ -1018,29 +1323,30 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      min-height: 46px;
-      background: var(--bg-page);
-      border: 1.5px solid var(--blue-vivid);
-      color: var(--blue-vivid);
-      font-size: 14px;
+      min-height: 44px;
+      background: #ffffff;
+      border: 1.5px solid var(--brand-ink);
+      color: var(--brand-ink);
+      font-size: 13.5px;
       font-weight: 800;
       text-decoration: none;
       border-radius: var(--radius-md);
-      transition: background-color 0.15s ease;
+      transition: all 0.2s ease;
     }
 
     .btn-to-cta:hover {
-      background: var(--blue-ice);
+      background: var(--brand-ink);
+      color: #ffffff;
     }
 
-    /* 6. Proof: PC 가로 배너형 정보 기준 섹션 */
+    /* 6. Proof */
     .proof-section {
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
     }
 
     .proof-banner {
-      background: var(--bg-page);
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       padding: 32px 36px;
@@ -1055,52 +1361,51 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-top: 8px;
-      word-break: keep-all;
+      color: var(--brand-ink);
     }
 
     .proof-copy {
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--text-sub);
       line-height: 1.7;
       word-break: keep-all;
     }
 
-    /* 7. Offer & Bottom Email CTA (PC 가로형 등록 폼) */
+    /* 7. Offer & Bottom Email CTA */
     .offer-section {
-      background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 100%);
+      background: linear-gradient(180deg, #ffffff 0%, var(--brand-lavender) 100%);
       padding: 84px 0 96px;
     }
 
     .offer-card {
-      background: var(--bg-page);
-      border: 1.5px solid var(--blue-border);
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
       border-radius: var(--radius-xl);
       padding: 40px;
-      box-shadow: 0 20px 44px rgba(0, 102, 255, 0.08);
+      box-shadow: 0 24px 48px rgba(35, 27, 46, 0.08);
     }
 
     .offer-text {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text-main);
+      color: var(--brand-ink);
       line-height: 1.5;
-      margin-bottom: 20px;
-      word-break: keep-all;
+      margin-bottom: 18px;
       max-width: 780px;
+      word-break: keep-all;
     }
 
     .attached-schedule {
       display: none;
-      background: var(--blue-ice);
-      border: 1px solid var(--blue-border);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       border-radius: var(--radius-md);
-      padding: 12px 16px;
+      padding: 11px 15px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--blue-deep);
-      margin-bottom: 18px;
-      word-break: keep-all;
+      color: var(--accent);
+      margin-bottom: 16px;
     }
 
     .attached-schedule.visible {
@@ -1126,6 +1431,17 @@
       flex-shrink: 0;
     }
 
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
     .cta-success {
       display: none;
       margin-top: 16px;
@@ -1136,20 +1452,18 @@
       color: var(--success-text);
       font-size: 14px;
       line-height: 1.65;
-      word-break: keep-all;
     }
 
     .cta-success.visible {
       display: block;
-      animation: fadeSlideIn 0.3s ease;
+      animation: popIn 0.3s ease;
     }
 
     footer {
       padding: 28px 0;
-      background: var(--bg-subtle);
-      border-top: 1px solid var(--border);
+      background: var(--brand-ink);
+      color: rgba(255, 255, 255, 0.78);
       font-size: 13px;
-      color: var(--text-muted);
     }
 
     .footer-inner {
@@ -1157,30 +1471,68 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
     }
 
     /* Keyframes */
-    @keyframes heroFadeUp {
+    @keyframes kineticSlide {
+      to {
+        opacity: 1;
+        transform: translateY(0%);
+      }
+    }
+
+    @keyframes kineticUp {
       to {
         opacity: 1;
         transform: translateY(0);
       }
     }
 
-    @keyframes floatShirt {
+    @keyframes stageAppear {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes textShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes orbDrift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(24px, -18px) scale(1.08); }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatBobA {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-9px); }
     }
 
-    @keyframes pulseShadow {
-      0%, 100% { transform: scale(1); opacity: 0.22; }
-      50% { transform: scale(0.88); opacity: 0.13; }
+    @keyframes floatBobB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(9px); }
     }
 
     @keyframes pulseDot {
-      0% { box-shadow: 0 0 0 0 rgba(147, 197, 253, 0.75); }
-      70% { box-shadow: 0 0 0 8px rgba(147, 197, 253, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(147, 197, 253, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(91, 61, 245, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(91, 61, 245, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(91, 61, 245, 0); }
     }
 
     @keyframes bounceCue {
@@ -1189,17 +1541,31 @@
     }
 
     @keyframes sheenCue {
-      0%, 70% { left: -100%; }
+      0%, 68% { left: -100%; }
       100% { left: 140%; }
     }
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
     }
 
-    /* 작은 화면(태블릿/창 축소) 대응 */
-    @media (max-width: 960px) {
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes ticketStamp {
+      0% { opacity: 0; transform: scale(0.88) rotate(-1.5deg); }
+      65% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @media (max-width: 980px) {
       .hero-grid,
       .problem-grid,
       .story-steps-grid,
@@ -1208,16 +1574,13 @@
         grid-template-columns: 1fr;
       }
 
-      .story-steps-grid::before {
+      .story-steps-grid::before,
+      .nav-links {
         display: none;
       }
 
-      .hero-visual {
-        order: -1;
-      }
-
-      .shirt-svg {
-        max-width: 240px;
+      .hero-stage {
+        min-height: 280px;
       }
 
       .email-form-row {
@@ -1227,26 +1590,12 @@
       .email-form-row .btn-primary {
         width: 100%;
       }
-
-      .nav-tag {
-        display: none;
-      }
     }
 
     @media (max-width: 600px) {
-      .family-list,
-      .two-col-inputs,
-      .store-detail-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .nav-links {
-        gap: 2px;
-      }
-
-      .nav-pill {
-        font-size: 12px;
-        padding: 5px 8px;
+      .style-grid,
+      .district-grid {
+        grid-template-columns: 1fr 1fr;
       }
     }
 
@@ -1260,25 +1609,35 @@
   </style>
 </head>
 <body>
-  <!-- 플로팅 내비게이션 (로그인·결제 제외) -->
+  <!-- 플로팅 내비게이션 (좌측 Kstylemate 로고 · 중앙 앵커 · 우측 상단 언어 선택) -->
   <div class="floating-nav-wrap">
-    <nav class="floating-nav" aria-label="주요 섹션 이동">
+    <nav class="floating-nav" aria-label="Main navigation">
       <a href="#top" class="nav-brand">
-        <span class="nav-logo-badge" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M8.5 4.5C9.5 6 11 6.5 12 6.5C13 6.5 14.5 6 15.5 4.5L20 6.5L21.5 11L18.5 12.5L17.5 10.5V19.5H6.5V10.5L5.5 12.5L2.5 11L4 6.5L8.5 4.5Z" fill="#ffffff" />
-          </svg>
-        </span>
-        <span>몽골어 AI 쇼핑 가이드</span>
-        <span class="nav-tag">로그인·결제 없음</span>
+        <!-- 첨부 이미지 K 로고 마크 SVG -->
+        <svg width="26" height="26" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M26 24H45V53L77 24H96L55 60C43 69 33 74 26 81V24Z" fill="#231B2E" />
+          <path d="M26 89C36 77 48 68 62 63L91 96H70L47 73V96H26V89Z" fill="#231B2E" />
+          <circle cx="101" cy="21" r="6.5" fill="#231B2E" />
+        </svg>
+        <span class="nav-wordmark">stylemate</span>
       </a>
 
       <div class="nav-links">
-        <a href="#problem" class="nav-pill" data-target="problem">고민</a>
-        <a href="#how" class="nav-pill" data-target="how">이용 방법</a>
-        <a href="#shopping-guide-tool" class="nav-pill" data-target="shopping-guide-tool">체험하기</a>
-        <a href="#proof" class="nav-pill" data-target="proof">정보 기준</a>
-        <a href="#pilot-apply" class="nav-pill" data-target="pilot-apply">체험 신청</a>
+        <a href="#problem" class="nav-pill" data-target="problem" data-i18n="navProblem">Why</a>
+        <a href="#how" class="nav-pill" data-target="how" data-i18n="navHow">How it works</a>
+        <a href="#shopping-guide-tool" class="nav-pill" data-target="shopping-guide-tool" data-i18n="navTry">Try Map & Route</a>
+        <a href="#proof" class="nav-pill" data-target="proof" data-i18n="navProof">Pilot Note</a>
+        <a href="#pilot-apply" class="nav-pill" data-target="pilot-apply" data-i18n="navApply">Get Course</a>
+      </div>
+
+      <!-- 우측 상단 18개 언어 선택 드롭다운 -->
+      <div class="lang-picker">
+        <button type="button" id="langBtn" class="lang-btn" aria-haspopup="true" aria-expanded="false">
+          <span aria-hidden="true">🌐</span>
+          <span id="currentLangLabel">EN</span>
+          <span aria-hidden="true" style="font-size:10px;">▾</span>
+        </button>
+        <div id="langDropdown" class="lang-dropdown" role="menu"></div>
       </div>
 
       <div class="scroll-progress-bar" aria-hidden="true">
@@ -1288,8 +1647,10 @@
   </div>
 
   <main id="top">
-    <!-- 1. PC Hero (좌측 빅 히어로 타입 · 우측 원형 받침대 위 심플 티셔츠) -->
-    <section class="hero">
+    <!-- 1. Hero -->
+    <section class="hero" id="heroSection">
+      <div class="ambient-orb orb-1" aria-hidden="true"></div>
+      <div class="ambient-orb orb-2" aria-hidden="true"></div>
       <div class="hero-dots" aria-hidden="true"></div>
 
       <div class="container">
@@ -1297,296 +1658,304 @@
           <div>
             <div class="hero-eyebrow">
               <span class="live-dot" aria-hidden="true"></span>
-              <span>시범 참여자 모집 · 로그인 및 결제 없음</span>
+              <span data-i18n="heroBadge">Seoul Shopping Pilot · No Login or Payment</span>
             </div>
 
             <h1 class="hero-big-type">
-              <span class="hero-line">한국 여행 하루,</span>
-              <span class="hero-line">내 옷과 가족 옷을 고르는</span>
-              <span class="hero-line"><span class="hero-highlight">몽골어 AI 쇼핑 가이드</span></span>
+              <span class="hero-line-mask"><span class="hero-line" data-i18n="heroLine1">Find Your Seoul Style,</span></span>
+              <span class="hero-line-mask"><span class="hero-line" data-i18n="heroLine2">Map Matching Stores &</span></span>
+              <span class="hero-line-mask"><span class="hero-line hero-gradient-text" data-i18n="heroLine3">Walk One Smart Route</span></span>
             </h1>
 
-            <p class="hero-sub">
-              가족별 스타일·총예산·쇼핑 가능 시간을 입력하면 매장 후보, 추천 이유, 방문 순서를 몽골어로 제안합니다.
+            <p class="hero-sub" data-i18n="heroSub">
+              Pick the fashion style you want, allow location access or choose a district in Seoul. Kstylemate maps store picks, plans your route with estimated time, and issues pilot perks.
             </p>
 
             <div class="hero-actions">
-              <a href="#shopping-guide-tool" class="hero-cta-btn">조건 입력하고 몽골어 추천 보기 ↓</a>
-              <a href="#how" class="hero-secondary-link">이용 방법 보기</a>
+              <a href="#shopping-guide-tool" class="hero-cta-btn">
+                <span data-i18n="heroCta">Build My Seoul Route</span>
+                <span class="arrow-slide" aria-hidden="true">↓</span>
+              </a>
+              <a href="#how" class="hero-secondary-link" data-i18n="heroSecondary">How it works</a>
             </div>
           </div>
 
-          <!-- 우측: 원형 받침대 + 심플 티셔츠 아이콘 -->
-          <div class="hero-visual" aria-hidden="true">
-            <svg class="shirt-svg" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="pedestalTop" x1="42" y1="90" x2="178" y2="128" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#D9EBFF" />
-                  <stop offset="100%" stop-color="#A8CEFF" />
-                </linearGradient>
-                <linearGradient id="pedestalSide" x1="42" y1="110" x2="178" y2="140" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="100%" stop-color="#DDE9F8" />
-                </linearGradient>
-                <linearGradient id="shirtShadowFold" x1="110" y1="26" x2="160" y2="96" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#F6FAFF" />
-                  <stop offset="100%" stop-color="#DCEAFF" />
-                </linearGradient>
-              </defs>
+          <!-- 우측 인터랙티브 패럴랙스 Kstylemate 스테이지 -->
+          <div class="hero-stage" id="heroStage" aria-hidden="true">
+            <div class="stage-ring"></div>
+            <div class="stage-ring-inner"></div>
 
-              <ellipse cx="110" cy="141" rx="76" ry="15" fill="rgba(0, 28, 92, 0.25)" />
-              <path d="M42 108V125C42 137.15 72.4446 147 110 147C147.555 147 178 137.15 178 125V108H42Z" fill="url(#pedestalSide)" />
-              <ellipse cx="110" cy="108" rx="68" ry="22" fill="url(#pedestalTop)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
-              <ellipse class="shirt-shadow" cx="110" cy="108" rx="34" ry="8" fill="#0044B8" />
+            <div class="stage-k-center" id="parallaxK">
+              <svg width="144" height="144" viewBox="0 0 120 120" fill="none">
+                <path d="M26 24H45V53L77 24H96L55 60C43 69 33 74 26 81V24Z" fill="#231B2E" />
+                <path d="M26 89C36 77 48 68 62 63L91 96H70L47 73V96H26V89Z" fill="#231B2E" />
+                <circle cx="101" cy="21" r="6.5" fill="#5B3DF5" />
+              </svg>
+            </div>
 
-              <g class="shirt-float">
-                <path d="M93 25C98 31 122 31 127 25C120 20 100 20 93 25Z" fill="#0052D4" />
-                <path d="M93 25C98.5 34.5 121.5 34.5 127 25L154 35L165 58L147 67L141 56V95C141 96.6569 139.657 98 138 98H82C80.3431 98 79 96.6569 79 95V56L73 67L55 58L66 35L93 25Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
-                <path d="M127 25L154 35L165 58L147 67L141 56V95C141 96.6569 139.657 98 138 98H110V32.5C116.5 32.5 123 30 127 25Z" fill="url(#shirtShadowFold)" opacity="0.55" />
-                <path d="M91 26C97 37 123 37 129 26" stroke="#8CC0FF" stroke-width="2.5" stroke-linecap="round" />
-              </g>
-            </svg>
+            <div class="float-chip chip-top-left" data-depth="18">
+              <span class="chip-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 4.5C9.5 6 11 6.5 12 6.5C13 6.5 14.5 6 15.5 4.5L20 6.5L21.5 11L18.5 12.5V19.5H5.5V12.5L2.5 11L4 6.5L8.5 4.5Z"/></svg>
+              </span>
+              <span data-i18n="chipStyle">Style Match</span>
+            </div>
+
+            <div class="float-chip chip-mid-right" data-depth="24">
+              <span class="chip-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span data-i18n="chipMap">District Map + Time</span>
+            </div>
+
+            <div class="float-chip chip-bottom-left" data-depth="14">
+              <span class="chip-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+              </span>
+              <span data-i18n="chipCoupon">Pilot Coupon</span>
+            </div>
           </div>
         </div>
 
         <div class="scroll-cue" aria-hidden="true">
-          <span>아래로 스크롤하여 흐름 보기</span>
+          <span data-i18n="scrollCue">Scroll to explore</span>
           <span class="scroll-cue-arrow">↓</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. Problem (PC 2열 인터랙티브 카드) -->
+    <!-- 2. Problem -->
     <section id="problem" class="problem-section section-pad">
       <div class="container story-reveal">
-        <span class="chapter-badge">01 · 문제 공감</span>
-        <h2 class="section-heading">이런 고민이 있다면</h2>
+        <span class="chapter-badge" data-i18n="probBadge">01 · Problem</span>
+        <h2 class="section-heading" data-i18n="probTitle">Shopping in Seoul on a tight schedule?</h2>
 
         <div class="problem-grid" id="problemCards">
           <div class="interactive-card is-active" onclick="activateProblemCard(this)">
             <div class="card-top-row">
               <div class="card-icon-box" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9"></circle>
-                  <polyline points="12 7 12 12 15 14"></polyline>
-                </svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
               </div>
-              <span class="card-index">상황 01</span>
+              <span class="card-index">01</span>
             </div>
-            <p class="card-copy">한국 여행 중 하루 안에 본인과 가족에게 줄 옷을 함께 사려 하시나요?</p>
+            <p class="card-copy" data-i18n="probCard1">
+              Have only half a day to a day in Seoul to visit stores that fit your style and budget?
+            </p>
           </div>
 
           <div class="interactive-card" onclick="activateProblemCard(this)">
             <div class="card-top-row">
               <div class="card-icon-box" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8.5 4.5C9.5 6 11 6.5 12 6.5C13 6.5 14.5 6 15.5 4.5L20 6.5L21.5 11L18.5 12.5L17.5 10.5V19.5H6.5V10.5L5.5 12.5L2.5 11L4 6.5L8.5 4.5Z"></path>
-                </svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
               </div>
-              <span class="card-index">상황 02</span>
+              <span class="card-index">02</span>
             </div>
-            <p class="card-copy">가족별 스타일과 총예산에 맞는 매장을 제한된 시간 안에 고르기 어렵습니다.</p>
+            <p class="card-copy" data-i18n="probCard2">
+              Even after checking maps and social media, it is hard to judge prices and styles before visiting—or decide where to start.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. How it works (PC 3열 가로 스토리텔링 타임라인) -->
+    <!-- 3. How it works -->
     <section id="how" class="how-section section-pad">
       <div class="container story-reveal">
-        <span class="chapter-badge">02 · 이용 방법</span>
-        <h2 class="section-heading">이렇게 간단히 진행됩니다</h2>
+        <span class="chapter-badge" data-i18n="howBadge">02 · How it works</span>
+        <h2 class="section-heading" data-i18n="howTitle">From style input to route & perks</h2>
 
         <div class="story-steps-grid" id="storySteps">
           <div class="story-step-card is-active" onclick="activateStoryStep(this)">
             <span class="step-badge">1</span>
-            <p class="step-body">로그인이나 결제 없이 가족별 스타일, 총예산, 쇼핑 가능 시간을 입력합니다.</p>
+            <p class="step-body" data-i18n="howStep1">
+              Choose the style you want and allow location access—or select a Seoul district directly.
+            </p>
           </div>
           <div class="story-step-card" onclick="activateStoryStep(this)">
             <span class="step-badge">2</span>
-            <p class="step-body">조건에 맞는 매장 후보와 추천 이유, 방문 순서를 몽골어로 확인합니다.</p>
+            <p class="step-body" data-i18n="howStep2">
+              Explore recommended stores on the map with a walking route and estimated duration.
+            </p>
           </div>
           <div class="story-step-card" onclick="activateStoryStep(this)">
             <span class="step-badge">3</span>
-            <p class="step-body">하단에 이메일을 등록해 내 여행 일정에 맞춘 추천 체험을 신청합니다.</p>
+            <p class="step-body" data-i18n="howStep3">
+              Issue a pilot coupon pass or submit your email to receive a curated Seoul course.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. 핵심 기능 1개 실제 작동 영역 (PC 좌우 분할 워크벤치) -->
+    <!-- 4. 핵심 기능 체험 워크벤치 (스타일 입력 + 위치/구 선택 -> 지도 + 코스 + 소요시간 + 쿠폰 발급) -->
     <section id="shopping-guide-tool" class="tool-section section-pad">
       <div class="container story-reveal">
-        <span class="chapter-badge">03 · 핵심 기능 체험</span>
-        <h2 class="section-heading">내 쇼핑 조건을 입력해 보세요</h2>
+        <span class="chapter-badge" data-i18n="toolBadge">03 · Interactive Preview</span>
+        <h2 class="section-heading" data-i18n="toolTitle">Try building your Seoul shopping route</h2>
 
         <div class="workbench-grid">
           <!-- 좌측 입력 패널 -->
           <div class="tool-panel">
-            <h3 class="panel-title">조건 입력</h3>
-            <form id="guideForm" novalidate>
+            <h3 class="panel-title" data-i18n="inputHeading">1. Style & Area Setup</h3>
+            <form id="courseForm" novalidate>
+              <!-- 스타일 선택 -->
               <div class="form-group">
                 <span class="form-label">
-                  1. 누구의 어떤 스타일 옷을 사나요?
-                  <span class="form-helper">대상 체크 후 원하는 스타일을 선택해 주세요.</span>
+                  <span data-i18n="labelStyle">What style are you looking for?</span>
+                  <span class="form-helper" data-i18n="helperStyle">Select one or more styles.</span>
                 </span>
+                <div class="style-grid" id="styleGrid">
+                  <button type="button" class="style-card-btn selected" data-style="street" onclick="toggleStyleCard(this)">
+                    <span class="style-card-title" data-i18n="stStreet">Street & Casual</span>
+                    <span class="style-card-sub" data-i18n="stStreetSub">Hoodies, denim, sneakers</span>
+                  </button>
+                  <button type="button" class="style-card-btn" data-style="minimal" onclick="toggleStyleCard(this)">
+                    <span class="style-card-title" data-i18n="stMinimal">Minimal & Clean</span>
+                    <span class="style-card-sub" data-i18n="stMinimalSub">Blazers, slacks, basics</span>
+                  </button>
+                  <button type="button" class="style-card-btn" data-style="vintage" onclick="toggleStyleCard(this)">
+                    <span class="style-card-title" data-i18n="stVintage">Vintage & Select</span>
+                    <span class="style-card-sub" data-i18n="stVintageSub">Unique finds, indie labels</span>
+                  </button>
+                  <button type="button" class="style-card-btn" data-style="acc" onclick="toggleStyleCard(this)">
+                    <span class="style-card-title" data-i18n="stAcc">Bags & Accessories</span>
+                    <span class="style-card-sub" data-i18n="stAccSub">Eyewear, bags, jewelry</span>
+                  </button>
+                </div>
+              </div>
 
-                <div class="family-list" id="familyList">
-                  <!-- 본인 -->
-                  <div class="family-row active" data-member="self">
-                    <label class="checkbox-wrap">
-                      <input type="checkbox" checked onchange="toggleMember(this)" />
-                      <span>본인 (내 옷)</span>
-                    </label>
-                    <div class="style-select-wrap">
-                      <div class="style-pills">
-                        <button type="button" class="style-pill selected" data-style="casual" onclick="selectStyle(this)">캐주얼 · 편한 옷</button>
-                        <button type="button" class="style-pill" data-style="neat" onclick="selectStyle(this)">단정 · 출근복</button>
-                        <button type="button" class="style-pill" data-style="warm" onclick="selectStyle(this)">따뜻한 외투 · 보온</button>
-                      </div>
-                    </div>
-                  </div>
+              <!-- 추가 키워드 입력 -->
+              <div class="form-group">
+                <label class="form-label" for="keywordInput" data-i18n="labelKeyword">Specific item or note (optional)</label>
+                <input id="keywordInput" class="text-input" type="text" placeholder="e.g. oversized coat, leather bag" />
+              </div>
 
-                  <!-- 배우자 -->
-                  <div class="family-row" data-member="spouse">
-                    <label class="checkbox-wrap">
-                      <input type="checkbox" onchange="toggleMember(this)" />
-                      <span>배우자</span>
-                    </label>
-                    <div class="style-select-wrap">
-                      <div class="style-pills">
-                        <button type="button" class="style-pill selected" data-style="casual" onclick="selectStyle(this)">캐주얼 · 편한 옷</button>
-                        <button type="button" class="style-pill" data-style="neat" onclick="selectStyle(this)">단정 · 출근복</button>
-                        <button type="button" class="style-pill" data-style="warm" onclick="selectStyle(this)">따뜻한 외투 · 보온</button>
-                      </div>
-                    </div>
-                  </div>
+              <!-- 위치 동의 또는 서울 구 선택 -->
+              <div class="form-group">
+                <span class="form-label" data-i18n="labelLocation">Where in Seoul do you want to shop?</span>
+                <div class="location-mode-box">
+                  <button type="button" id="gpsBtn" class="gps-btn" onclick="detectLocation()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+                    <span data-i18n="btnGps">Use my current location (GPS)</span>
+                  </button>
+                  <div id="gpsStatus" class="gps-status"></div>
 
-                  <!-- 부모님 -->
-                  <div class="family-row active" data-member="parents">
-                    <label class="checkbox-wrap">
-                      <input type="checkbox" checked onchange="toggleMember(this)" />
-                      <span>부모님</span>
-                    </label>
-                    <div class="style-select-wrap">
-                      <div class="style-pills">
-                        <button type="button" class="style-pill" data-style="casual" onclick="selectStyle(this)">편한 일상복</button>
-                        <button type="button" class="style-pill" data-style="neat" onclick="selectStyle(this)">단정 · 외출복</button>
-                        <button type="button" class="style-pill selected" data-style="warm" onclick="selectStyle(this)">따뜻한 외투 · 아웃도어</button>
-                      </div>
-                    </div>
-                  </div>
+                  <div class="divider-or" data-i18n="orPickDistrict">OR PICK A SEOUL DISTRICT</div>
 
-                  <!-- 아이 -->
-                  <div class="family-row" data-member="child">
-                    <label class="checkbox-wrap">
-                      <input type="checkbox" onchange="toggleMember(this)" />
-                      <span>아이 · 조카</span>
-                    </label>
-                    <div class="style-select-wrap">
-                      <div class="style-pills">
-                        <button type="button" class="style-pill selected" data-style="kids" onclick="selectStyle(this)">아동복 · 선물용</button>
-                        <button type="button" class="style-pill" data-style="warm" onclick="selectStyle(this)">따뜻한 아동 외투</button>
-                      </div>
-                    </div>
+                  <div class="district-grid" id="districtGrid">
+                    <button type="button" class="district-pill selected" data-district="seongdong" onclick="selectDistrict(this)">Seongdong (Seongsu)</button>
+                    <button type="button" class="district-pill" data-district="mapo" onclick="selectDistrict(this)">Mapo (Hongdae)</button>
+                    <button type="button" class="district-pill" data-district="jung" onclick="selectDistrict(this)">Jung-gu (Myeongdong)</button>
+                    <button type="button" class="district-pill" data-district="gangnam" onclick="selectDistrict(this)">Gangnam (Garosugil)</button>
+                    <button type="button" class="district-pill" data-district="yongsan" onclick="selectDistrict(this)">Yongsan (Hannam)</button>
+                    <button type="button" class="district-pill" data-district="jongno" onclick="selectDistrict(this)">Jongno (Ikseon)</button>
                   </div>
                 </div>
               </div>
 
-              <div class="two-col-inputs">
-                <!-- 총예산 -->
-                <div class="form-group">
-                  <label class="form-label" for="budgetInput">2. 총예산 (원)</label>
-                  <div class="input-row">
-                    <input id="budgetInput" class="text-input" type="number" min="10000" step="10000" value="400000" placeholder="예: 400000" />
-                    <span class="unit-label">원</span>
-                  </div>
-                  <div class="preset-row">
-                    <button type="button" class="preset-btn" onclick="setBudget(200000)">20만</button>
-                    <button type="button" class="preset-btn" onclick="setBudget(400000)">40만</button>
-                    <button type="button" class="preset-btn" onclick="setBudget(600000)">60만</button>
-                    <button type="button" class="preset-btn" onclick="setBudget(1000000)">100만</button>
-                  </div>
-                </div>
-
-                <!-- 쇼핑 가능 시간 -->
-                <div class="form-group">
-                  <label class="form-label" for="hoursInput">3. 쇼핑 가능 시간</label>
-                  <div class="input-row">
-                    <input id="hoursInput" class="text-input" type="number" min="1" max="12" step="1" value="4" placeholder="예: 4" />
-                    <span class="unit-label">시간</span>
-                  </div>
-                  <div class="preset-row">
-                    <button type="button" class="preset-btn" onclick="setHours(2)">2시간</button>
-                    <button type="button" class="preset-btn" onclick="setHours(4)">4시간</button>
-                    <button type="button" class="preset-btn" onclick="setHours(6)">6시간</button>
-                    <button type="button" class="preset-btn" onclick="setHours(8)">8시간</button>
-                  </div>
+              <!-- 예산 -->
+              <div class="form-group">
+                <span class="form-label" data-i18n="labelBudget">Approximate budget</span>
+                <div class="preset-row" id="budgetRow">
+                  <button type="button" class="preset-btn" data-budget="Under ₩150,000 (~$110)" onclick="selectBudget(this)">~₩150k</button>
+                  <button type="button" class="preset-btn selected" data-budget="₩150,000–₩400,000 (~$110–$300)" onclick="selectBudget(this)">₩150k–₩400k</button>
+                  <button type="button" class="preset-btn" data-budget="₩400,000+ (~$300+)" onclick="selectBudget(this)">₩400k+</button>
                 </div>
               </div>
 
-              <button type="submit" class="btn-primary">몽골어 매장 추천·방문 순서 보기</button>
+              <button type="submit" class="btn-primary" data-i18n="btnGenerate">Show Map, Route & Coupon</button>
               <div id="formError" class="error-msg" role="alert"></div>
             </form>
           </div>
 
-          <!-- 우측 실시간 출력 패널 -->
+          <!-- 우측 지도 + 코스 + 쿠폰 패널 -->
           <div class="result-panel" aria-live="polite">
             <div id="resultEmptyState" class="result-empty-state">
               <div class="empty-icon-circle" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                  <path d="M8.5 4.5C9.5 6 11 6.5 12 6.5C13 6.5 14.5 6 15.5 4.5L20 6.5L21.5 11L18.5 12.5L17.5 10.5V19.5H6.5V10.5L5.5 12.5L2.5 11L4 6.5L8.5 4.5Z" fill="currentColor" />
-                </svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
               </div>
-              <h3>몽골어 추천 결과가 여기에 표시됩니다</h3>
-              <p>왼쪽에서 가족별 스타일, 총예산, 쇼핑 가능 시간을 선택한 뒤 <strong>'몽골어 매장 추천·방문 순서 보기'</strong> 버튼을 눌러 보세요.</p>
+              <h3 data-i18n="emptyTitle">Your Seoul map route will appear here</h3>
+              <p data-i18n="emptyDesc">Select your fashion style and Seoul district on the left, then click the button to preview stores, walking order, time estimate, and a pilot coupon.</p>
             </div>
 
             <div id="resultArea" class="result-area">
-              <div class="result-top">
-                <h3 class="result-heading">몽골어 추천 결과</h3>
-                <button type="button" id="toggleKoBtn" class="toggle-ko-btn" onclick="toggleKoreanHelper()">한국어 뜻 함께 보기</button>
+              <div class="course-meta-bar">
+                <span class="course-meta-title" id="courseMetaTitle"></span>
+                <span class="course-time-badge" id="courseTimeBadge"></span>
               </div>
 
-              <div id="resultSummary" class="result-summary-card"></div>
+              <!-- 인터랙티브 SVG 지도 -->
+              <div class="map-canvas-wrap">
+                <span class="map-district-tag" id="mapDistrictTag"></span>
+                <svg id="mapSvg" class="map-svg" viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seoul shopping route map preview">
+                  <!-- 도식화 도로 배경 -->
+                  <rect width="480" height="220" fill="#F3F0FC" />
+                  <path d="M0 68 H480 M0 152 H480 M110 0 V220 M245 0 V220 M375 0 V220" stroke="#E5DFF7" stroke-width="8" />
+                  <path d="M40 215 Q 240 160 475 190" stroke="#DCD5F6" stroke-width="14" fill="none" stroke-linecap="round" />
+
+                  <!-- 애니메이션 동선 경로 -->
+                  <path id="routeBaseLine" d="" stroke="#CFC5FB" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                  <path id="routeAnimLine" class="route-animated-path" d="" stroke="#5B3DF5" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- 클릭 가능한 매장 핀 그룹 -->
+                  <g id="mapPinsGroup"></g>
+                </svg>
+              </div>
+
+              <!-- 매장 코스 카드 리스트 -->
               <div id="storeCards" class="store-cards"></div>
 
-              <div class="transparency-box">
-                <strong>매장 정보 투명성 안내</strong>
-                • 출처: 주요 의류 브랜드 일반 취급 품목 기준 (시범 예시)<br />
-                • 확인 시점: 개별 지점 영업시간 및 실시간 재고 미확인 [확인 필요]<br />
-                • 광고·제휴 여부: 없음 (광고 및 유료 제휴 미포함)
+              <!-- 쿠폰 발급 박스 -->
+              <div class="coupon-box">
+                <div class="coupon-row">
+                  <div class="coupon-info">
+                    <strong data-i18n="couponTitle">Route Pilot Perk Pass</strong>
+                    <span id="couponSubtitle" data-i18n="couponSub">Issue a sample pilot pass for this shopping route.</span>
+                  </div>
+                  <button type="button" class="btn-coupon" id="issueCouponBtn" onclick="issueCoupon()" data-i18n="btnCoupon">Issue Coupon Pass</button>
+                </div>
+
+                <div id="issuedTicket" class="issued-ticket">
+                  <div>
+                    <div style="font-size:11px; color:#64748b; font-weight:700;" data-i18n="ticketLabel">PILOT PREVIEW CODE</div>
+                    <div class="ticket-code" id="ticketCode">KSM-SEOUL-PILOT</div>
+                  </div>
+                  <button type="button" class="copy-code-btn" id="copyCodeBtn" onclick="copyCouponCode()" data-i18n="btnCopy">Copy</button>
+                </div>
               </div>
 
-              <a href="#pilot-apply" class="btn-to-cta">이 조건으로 내 실제 여행 일정 체험 신청하기 ↓</a>
+              <div class="transparency-box" data-i18n="mapNotice">
+                Preview Notice: Store candidates, estimated walking times, and coupon passes shown here are sample MVP data. Actual verified hours and personalized courses are prepared when you submit your request below.
+              </div>
+
+              <a href="#pilot-apply" class="btn-to-cta" data-i18n="btnBridge">Request this real course by email ↓</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Proof (PC 가로 배너형) -->
+    <!-- 5. Proof / Pilot Transparency -->
     <section id="proof" class="proof-section section-pad">
       <div class="container story-reveal">
         <div class="proof-banner">
           <div>
-            <span class="chapter-badge">04 · 정보 기준</span>
-            <h2 class="proof-heading">정직한 기준만 표시합니다</h2>
+            <span class="chapter-badge" data-i18n="proofBadge">04 · Pilot Status</span>
+            <h2 class="proof-heading" data-i18n="proofTitle">Honest verification first</h2>
           </div>
-          <p class="proof-copy">
-            추천에 사용한 매장 정보의 출처, 확인 시점, 광고·제휴 여부를 결과와 함께 표시할 계획입니다. 실제 고객 후기와 추천 효과는 아직 확인 전이므로 별도로 기재하지 않았습니다.
+          <p class="proof-copy" data-i18n="proofCopy">
+            Kstylemate is currently validating this shopping route experience with early travelers in Seoul. Store sources, check timestamps, and partnership disclosures will be shown clearly—we do not publish unverified user reviews or fabricated metrics.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 6. Offer & 7. CTA (하단 이메일 등록 버튼) -->
+    <!-- 6. Offer & Bottom Email CTA -->
     <section id="pilot-apply" class="offer-section">
       <div class="container story-reveal">
         <div class="offer-card">
-          <span class="chapter-badge">05 · 시범 참여 신청</span>
-          <p class="offer-text">
-            시범 참여자에게 본인의 여행 일정에 맞춘 몽골어 매장 추천과 방문 순서를 제공합니다. (로그인 및 결제 없이 참여 가능)
+          <span class="chapter-badge" data-i18n="offerBadge">05 · Early Access</span>
+          <p class="offer-text" data-i18n="offerCopy">
+            Want a personalized Seoul shopping course? Leave your email and our team will prepare matching store picks, a walking route, and available pilot perks for your trip. (No login or payment)
           </p>
 
           <div id="attachedSchedule" class="attached-schedule"></div>
@@ -1597,11 +1966,12 @@
                 id="emailInput"
                 class="text-input"
                 type="email"
-                placeholder="추천 결과를 받을 이메일 주소를 입력하세요"
-                aria-label="추천 결과를 받을 이메일 주소"
+                placeholder="Enter your email to receive your Seoul course"
+                data-i18n-placeholder="emailPlaceholder"
+                aria-label="Email address"
                 required
               />
-              <button type="submit" class="btn-primary">내 쇼핑 일정으로 추천 체험 신청하기</button>
+              <button type="submit" class="btn-primary" data-i18n="ctaBtn">Get My Seoul Shopping Course</button>
             </div>
             <div id="emailError" class="error-msg" role="alert"></div>
           </form>
@@ -1614,15 +1984,760 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>몽골어 AI 쇼핑 가이드 · 시범 MVP</span>
-      <span>한국 여행 중 하루 안에 내 옷과 가족 옷을 함께 구매하려는 몽골인 관광객을 위한 서비스</span>
+      <div class="footer-brand">
+        <svg width="20" height="20" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M26 24H45V53L77 24H96L55 60C43 69 33 74 26 81V24Z" fill="#FFFFFF" />
+          <path d="M26 89C36 77 48 68 62 63L91 96H70L47 73V96H26V89Z" fill="#FFFFFF" />
+          <circle cx="101" cy="21" r="6.5" fill="#9D87FF" />
+        </svg>
+        <span>Kstylemate</span>
+      </div>
+      <span data-i18n="footerNote">Seoul Style & Shopping Route Pilot MVP · Built for travelers & local explorers</span>
     </div>
   </footer>
 
   <script>
-    let lastScheduleSummaryKo = null;
+    // 18개 언어 설정 및 번역 사전 (영어 기본 + 17개 확장 언어)
+    const LANGUAGES = [
+      { code: 'en', label: 'English', short: 'EN' },
+      { code: 'ko', label: '한국어', short: 'KO' },
+      { code: 'zh-CN', label: '简体中文', short: '简中' },
+      { code: 'zh-TW', label: '繁體中文', short: '繁中' },
+      { code: 'zh-HK', label: '廣東話', short: '粵語' },
+      { code: 'ja', label: '日本語', short: 'JP' },
+      { code: 'mn', label: 'Монгол', short: 'MN' },
+      { code: 'ru', label: 'Русский', short: 'RU' },
+      { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
+      { code: 'th', label: 'ภาษาไทย', short: 'TH' },
+      { code: 'tl', label: 'Filipino', short: 'PH' },
+      { code: 'id', label: 'Bahasa Indonesia', short: 'ID' },
+      { code: 'fr', label: 'Français', short: 'FR' },
+      { code: 'es', label: 'Español', short: 'ES' },
+      { code: 'tr', label: 'Türkçe', short: 'TR' },
+      { code: 'it', label: 'Italiano', short: 'IT' },
+      { code: 'de', label: 'Deutsch', short: 'DE' },
+      { code: 'pl', label: 'Polski', short: 'PL' }
+    ];
 
-    // 1. 스크롤 스토리텔링 진행률 & 플로팅 네비게이션 Scrollspy
+    const EN_BASE = {
+      navProblem: 'Why',
+      navHow: 'How it works',
+      navTry: 'Try Map & Route',
+      navProof: 'Pilot Note',
+      navApply: 'Get Course',
+      heroBadge: 'Seoul Shopping Pilot · No Login or Payment',
+      heroLine1: 'Find Your Seoul Style,',
+      heroLine2: 'Map Matching Stores &',
+      heroLine3: 'Walk One Smart Route',
+      heroSub: 'Pick the fashion style you want, allow location access or choose a district in Seoul. Kstylemate maps store picks, plans your route with estimated time, and issues pilot perks.',
+      heroCta: 'Build My Seoul Route',
+      heroSecondary: 'How it works',
+      chipStyle: 'Style Match',
+      chipMap: 'District Map + Time',
+      chipCoupon: 'Pilot Coupon',
+      scrollCue: 'Scroll to explore',
+      probBadge: '01 · Problem',
+      probTitle: 'Shopping in Seoul on a tight schedule?',
+      probCard1: 'Have only half a day to a day in Seoul to visit stores that fit your style and budget?',
+      probCard2: 'Even after checking maps and social media, it is hard to judge prices and styles before visiting—or decide where to start.',
+      howBadge: '02 · How it works',
+      howTitle: 'From style input to route & perks',
+      howStep1: 'Choose the style you want and allow location access—or select a Seoul district directly.',
+      howStep2: 'Explore recommended stores on the map with a walking route and estimated duration.',
+      howStep3: 'Issue a pilot coupon pass or submit your email to receive a curated Seoul course.',
+      toolBadge: '03 · Interactive Preview',
+      toolTitle: 'Try building your Seoul shopping route',
+      inputHeading: '1. Style & Area Setup',
+      labelStyle: 'What style are you looking for?',
+      helperStyle: 'Select one or more styles.',
+      stStreet: 'Street & Casual',
+      stStreetSub: 'Hoodies, denim, sneakers',
+      stMinimal: 'Minimal & Clean',
+      stMinimalSub: 'Blazers, slacks, basics',
+      stVintage: 'Vintage & Select',
+      stVintageSub: 'Unique finds, indie labels',
+      stAcc: 'Bags & Accessories',
+      stAccSub: 'Eyewear, bags, jewelry',
+      labelKeyword: 'Specific item or note (optional)',
+      labelLocation: 'Where in Seoul do you want to shop?',
+      btnGps: 'Use my current location (GPS)',
+      orPickDistrict: 'OR PICK A SEOUL DISTRICT',
+      labelBudget: 'Approximate budget',
+      btnGenerate: 'Show Map, Route & Coupon',
+      emptyTitle: 'Your Seoul map route will appear here',
+      emptyDesc: 'Select your fashion style and Seoul district on the left, then click the button to preview stores, walking order, time estimate, and a pilot coupon.',
+      couponTitle: 'Route Pilot Perk Pass',
+      couponSub: 'Issue a sample pilot pass for this shopping route.',
+      btnCoupon: 'Issue Coupon Pass',
+      ticketLabel: 'PILOT PREVIEW CODE',
+      btnCopy: 'Copy',
+      mapNotice: 'Preview Notice: Store candidates, estimated walking times, and coupon passes shown here are sample MVP data. Actual verified hours and personalized courses are prepared when you submit your request below.',
+      btnBridge: 'Request this real course by email ↓',
+      proofBadge: '04 · Pilot Status',
+      proofTitle: 'Honest verification first',
+      proofCopy: 'Kstylemate is currently validating this shopping route experience with early travelers in Seoul. Store sources, check timestamps, and partnership disclosures will be shown clearly—we do not publish unverified user reviews or fabricated metrics.',
+      offerBadge: '05 · Early Access',
+      offerCopy: 'Want a personalized Seoul shopping course? Leave your email and our team will prepare matching store picks, a walking route, and available pilot perks for your trip. (No login or payment)',
+      emailPlaceholder: 'Enter your email to receive your Seoul course',
+      ctaBtn: 'Get My Seoul Shopping Course',
+      footerNote: 'Seoul Style & Shopping Route Pilot MVP · Built for travelers & local explorers',
+      estTimePrefix: 'Est. Course',
+      stopLabel: 'Stop'
+    };
+
+    const TRANSLATIONS = {
+      en: EN_BASE,
+      ko: {
+        navProblem: '문제 공감',
+        navHow: '이용 방법',
+        navTry: '지도·코스 체험',
+        navProof: '파일럿 안내',
+        navApply: '코스 신청',
+        heroBadge: '서울 쇼핑 파일럿 · 로그인 및 결제 없음',
+        heroLine1: '서울에서 찾는 내 스타일,',
+        heroLine2: '취향 맞춤 매장 지도와',
+        heroLine3: '한눈에 걷는 쇼핑 코스',
+        heroSub: '원하는 패션 스타일을 고르고 위치에 동의하거나 서울 내 구를 선택해 보세요. Kstylemate가 매장 후보를 지도에 띄우고 예상 소요시간과 쿠폰까지 안내합니다.',
+        heroCta: '내 서울 쇼핑 코스 만들기',
+        heroSecondary: '이용 방법 보기',
+        chipStyle: '스타일 매칭',
+        chipMap: '지도 동선 + 소요시간',
+        chipCoupon: '시범 쿠폰 발급',
+        scrollCue: '아래로 스크롤하여 살펴보기',
+        probBadge: '01 · 문제 공감',
+        probTitle: '짧은 시간 안에 서울 쇼핑을 해야 하나요?',
+        probCard1: '반나절에서 하루 안에 내 예산과 취향에 맞는 의류·잡화 매장을 직접 찾아 가야 하나요?',
+        probCard2: '지도와 SNS를 오가며 검색해도 방문 전에는 가격대와 스타일이 맞는지, 어디부터 갈지 정하기 어렵습니다.',
+        howBadge: '02 · 이용 방법',
+        howTitle: '스타일 선택부터 동선·쿠폰까지 한 번에',
+        howStep1: '찾고 있는 스타일을 고르고 위치 설정에 동의하거나 서울 내 원하는 구를 선택합니다.',
+        howStep2: '선택한 스타일을 바탕으로 지도 위 매장 후보와 추천 코스, 예상 소요시간을 확인합니다.',
+        howStep3: '시범 쿠폰을 발급받거나 이메일을 남겨 나만을 위한 서울 쇼핑 코스를 받아보세요.',
+        toolBadge: '03 · 핵심 기능 체험',
+        toolTitle: '서울 쇼핑 코스 미리 만들어 보기',
+        inputHeading: '1. 스타일 및 위치 설정',
+        labelStyle: '어떤 스타일을 찾고 계신가요?',
+        helperStyle: '1개 이상 선택해 주세요.',
+        stStreet: '스트릿 · 캐주얼',
+        stStreetSub: '후드, 데님, 스니커즈',
+        stMinimal: '미니멀 · 단정한 룩',
+        stMinimalSub: '자켓, 슬랙스, 기본템',
+        stVintage: '빈티지 · 편집샵',
+        stVintageSub: '유니크 아이템, 디자이너',
+        stAcc: '가방 · 액세서리',
+        stAccSub: '아이웨어, 백, 주얼리',
+        labelKeyword: '찾는 품목이나 메모 (선택)',
+        labelLocation: '어느 지역에서 쇼핑하고 싶나요?',
+        btnGps: '현재 위치로 주변 탐색하기 (위치 동의)',
+        orPickDistrict: '또는 서울 내 구 직접 선택',
+        labelBudget: '예상 쇼핑 예산',
+        btnGenerate: '지도 추천·코스·쿠폰 보기',
+        emptyTitle: '이곳에 지도 추천과 쇼핑 코스가 표시됩니다',
+        emptyDesc: '왼쪽에서 원하는 스타일과 위치(또는 서울 구)를 선택한 뒤 버튼을 누르면 매장 동선, 예상 소요시간, 시범 쿠폰을 확인할 수 있습니다.',
+        couponTitle: '추천 코스 시범 쿠폰 패스',
+        couponSub: '이 코스에 적용할 수 있는 파일럿 체험용 쿠폰을 발급받아 보세요.',
+        btnCoupon: '쿠폰 발급받기',
+        ticketLabel: '시범 체험용 쿠폰 코드',
+        btnCopy: '복사',
+        mapNotice: '시범 안내: 지도 위 매장 후보, 예상 도보 시간, 쿠폰 패스는 MVP 체험용 예시 데이터입니다. 실제 확인된 영업정보와 맞춤 코스는 하단 신청 시 개별 전달됩니다.',
+        btnBridge: '이 조건으로 실제 맞춤 코스 받아보기 ↓',
+        proofBadge: '04 · 파일럿 상태',
+        proofTitle: '확인된 정보만 정직하게 안내합니다',
+        proofCopy: 'Kstylemate는 현재 서울을 찾는 여행자와 국내 쇼핑객을 대상으로 쇼핑 코스 가치를 검증하고 있습니다. 매장 출처와 확인 시점, 제휴 여부를 투명하게 공개할 계획이며 검증되지 않은 후기나 수치는 기재하지 않습니다.',
+        offerBadge: '05 · 시범 참여',
+        offerCopy: '내 조건에 맞춘 서울 쇼핑 코스를 받아보고 싶으신가요? 이메일을 남겨주시면 스타일과 일정에 맞는 매장 추천과 방문 순서, 가능한 혜택을 보내드립니다. (로그인·결제 없음)',
+        emailPlaceholder: '쇼핑 코스를 받을 이메일 주소를 입력하세요',
+        ctaBtn: '내 서울 쇼핑 코스 받아보기',
+        footerNote: 'Kstylemate 서울 스타일 & 쇼핑 코스 파일럿 MVP',
+        estTimePrefix: '예상 소요',
+        stopLabel: '코스'
+      },
+      ja: {
+        ...EN_BASE,
+        navProblem: '課題',
+        navHow: '使い方',
+        navTry: 'マップ体験',
+        navProof: 'パイロット',
+        navApply: 'コース申込',
+        heroBadge: 'ソウルショッピング実証 · ログイン・決済不要',
+        heroLine1: 'ソウルで見つける自分のスタイル、',
+        heroLine2: '好みのショップマップと',
+        heroLine3: 'スマートな買い物ルート',
+        heroSub: '探したいファッションスタイルを選び、位置情報またはソウルの区を選択するだけ。Kstylemateがショップ候補・巡回ルート・所要時間・クーポンを提案します。',
+        heroCta: 'マイルートを作成する',
+        heroSecondary: '使い方を見る',
+        probBadge: '01 · 課題',
+        probTitle: '限られた時間でソウルを効率よく回りたいですか？',
+        probCard1: '半日〜1日のソウル滞在中に、自分の予算や好みに合うショップを巡りたいと思っていませんか？',
+        probCard2: '地図やSNSを行き来して調べても、行く前に価格帯や雰囲気、どこから回るべきか判断するのは大変です。',
+        howBadge: '02 · 使い方',
+        howTitle: 'スタイル選択からルート・クーポン発行まで',
+        howStep1: '探しているスタイルを選び、位置情報に同意するかソウルの区を選択します。',
+        howStep2: '地図上でおすすめ店舗と巡回ルート、予想所要時間を確認します。',
+        howStep3: 'パイロットクーポンを発行するか、メール登録であなた専用のコースを受け取れます。',
+        toolTitle: 'ソウル買い物ルートを試す',
+        btnGps: '現在地周辺を探す (位置情報同意)',
+        orPickDistrict: 'またはソウルの区を選択',
+        btnGenerate: 'マップ・ルート・クーポンを見る',
+        btnCoupon: 'クーポンを発行',
+        ctaBtn: '自分専用のソウルコースを受け取る',
+        estTimePrefix: '予想時間',
+        stopLabel: 'スポット'
+      },
+      'zh-CN': {
+        ...EN_BASE,
+        navProblem: '痛点',
+        navHow: '使用方式',
+        navTry: '地图体验',
+        navProof: '试点说明',
+        navApply: '获取路线',
+        heroBadge: '首尔购物试点 · 无需登录与付款',
+        heroLine1: '在首尔找到你的专属风格，',
+        heroLine2: '匹配店铺地图与',
+        heroLine3: '高效逛街路线',
+        heroSub: '选择你喜欢的穿搭风格，开启定位或选择首尔区域。Kstylemate 为你推荐地图店铺、规划逛街顺序与预计耗时，并生成试点优惠券。',
+        heroCta: '生成我的首尔购物路线',
+        heroSecondary: '查看使用方式',
+        probBadge: '01 · 痛点',
+        probTitle: '首尔购物时间紧张，不知从何逛起？',
+        probCard1: '在首尔只有半天到一天时间，想逛到符合自己风格和预算的服装配饰店？',
+        probCard2: '就算来回翻看地图和社交平台，到店前也很难判断价格和风格，难以决定先去哪家。',
+        howBadge: '02 · 使用方式',
+        howTitle: '从风格选择到路线与领券一步完成',
+        howStep1: '选择你想要的风格，同意定位或直接选择首尔的区。',
+        howStep2: '在地图上查看匹配店铺、推荐顺序与预计总耗时。',
+        howStep3: '领取试点体验券，或填写邮箱获取定制首尔购物路线。',
+        toolTitle: '体验生成首尔购物路线',
+        btnGps: '使用当前位置探索周边 (定位授权)',
+        orPickDistrict: '或选择首尔行政区',
+        btnGenerate: '查看地图、路线与优惠券',
+        btnCoupon: '领取优惠券',
+        ctaBtn: '获取我的首尔购物路线',
+        estTimePrefix: '预计耗时',
+        stopLabel: '站点'
+      },
+      'zh-TW': {
+        ...EN_BASE,
+        navProblem: '痛點',
+        navHow: '使用方式',
+        navTry: '地圖體驗',
+        navProof: '試點說明',
+        navApply: '取得路線',
+        heroBadge: '首爾購物試點 · 無需登入與付款',
+        heroLine1: '在首爾找到你的專屬風格，',
+        heroLine2: '精選店鋪地圖與',
+        heroLine3: '高效率逛街路線',
+        heroSub: '選擇喜歡的穿搭風格，允許定位或選擇首爾行政區。Kstylemate 為你標出推薦店鋪、規劃逛街順序與預估時間，並提供試點優惠券。',
+        heroCta: '建立我的首爾購物路線',
+        heroSecondary: '查看使用方式',
+        toolTitle: '體驗建立首爾購物路線',
+        btnGps: '使用目前位置探索周邊 (定位同意)',
+        orPickDistrict: '或選擇首爾行政區',
+        btnGenerate: '顯示地圖、路線與優惠券',
+        btnCoupon: '領取優惠券',
+        ctaBtn: '取得我的首爾購物路線',
+        estTimePrefix: '預估時間',
+        stopLabel: '站點'
+      },
+      'zh-HK': {
+        ...EN_BASE,
+        navProblem: '痛點',
+        navHow: '點樣用',
+        navTry: '地圖試玩',
+        navProof: '試點說明',
+        navApply: '拎路線',
+        heroBadge: '首爾購物試點 · 免登入免收費',
+        heroLine1: '喺首爾搵到你嘅風格，',
+        heroLine2: '地圖精選店舖同',
+        heroLine3: '最順路行街路線',
+        heroSub: '揀你鍾意嘅穿搭風格，同意定位或者揀首爾嘅區。Kstylemate 即刻幫你搵啱心水店舖、排好路線同預計時間，仲可以拎試點優惠券。',
+        heroCta: '即刻整我嘅首爾路線',
+        heroSecondary: '睇下點樣用',
+        toolTitle: '試下整你嘅首爾行街路線',
+        btnGps: '用依家位置搵附近 (定位同意)',
+        orPickDistrict: '或者直接揀首爾分區',
+        btnGenerate: '睇地圖、路線同優惠券',
+        btnCoupon: '領取優惠券',
+        ctaBtn: '拎取我嘅首爾購物路線',
+        estTimePrefix: '預計時間',
+        stopLabel: '站點'
+      },
+      mn: {
+        ...EN_BASE,
+        navProblem: 'Асуудал',
+        navHow: 'Хэрхэн ажиллах',
+        navTry: 'Газрын зураг',
+        navProof: 'Туршилт',
+        navApply: 'Авах',
+        heroBadge: 'Сөүл дэлгүүрийн туршилт · Нэвтрэлт, төлбөргүй',
+        heroLine1: 'Сөүлээс өөрийн загвараа олж,',
+        heroLine2: 'Тохирох дэлгүүрүүдээ харж,',
+        heroLine3: 'Ухаалаг маршрутаар алх',
+        heroSub: 'Хүссэн загвараа сонгоод байршлаа зөвшөөрөх эсвэл Сөүлийн дүүргээ сонгоно уу. Kstylemate газрын зураг дээрх дэлгүүр, маршрут, хугацаа болон купоныг санал болгоно.',
+        heroCta: 'Маршрутаа үүсгэх',
+        heroSecondary: 'Хэрхэн ажиллах',
+        toolTitle: 'Сөүл дэлгүүрийн маршрутаа турших',
+        btnGps: 'Миний байршлаар хайх (GPS)',
+        orPickDistrict: 'ЭСВЭЛ СӨҮЛИЙН ДҮҮРЭГ СОНГОХ',
+        btnGenerate: 'Газрын зураг, маршрут, купон харах',
+        btnCoupon: 'Купон авах',
+        ctaBtn: 'Сөүл худалдааны маршрут авах',
+        estTimePrefix: 'Нийт хугацаа',
+        stopLabel: 'Зогсоол'
+      },
+      ru: {
+        ...EN_BASE,
+        heroBadge: 'Пилот в Сеуле · Без регистрации и оплаты',
+        heroLine1: 'Найдите свой стиль в Сеуле,',
+        heroLine2: 'Магазины на карте и',
+        heroLine3: 'Умный маршрут прогулки',
+        heroCta: 'Создать маршрут в Сеуле',
+        btnGps: 'Использовать текущую геолокацию',
+        btnGenerate: 'Показать карту, маршрут и купон',
+        btnCoupon: 'Получить купон',
+        ctaBtn: 'Получить маршрут в Сеуле'
+      },
+      vi: {
+        ...EN_BASE,
+        heroBadge: 'Thử nghiệm tại Seoul · Không cần đăng nhập',
+        heroLine1: 'Tìm phong cách Seoul của bạn,',
+        heroLine2: 'Bản đồ cửa hàng phù hợp &',
+        heroLine3: 'Lộ trình mua sắm thông minh',
+        heroCta: 'Tạo lộ trình Seoul của tôi',
+        btnGps: 'Dùng vị trí hiện tại (GPS)',
+        btnGenerate: 'Xem bản đồ, lộ trình & mã ưu đãi',
+        btnCoupon: 'Nhận mã ưu đãi',
+        ctaBtn: 'Nhận lộ trình mua sắm Seoul'
+      },
+      th: {
+        ...EN_BASE,
+        heroBadge: 'ทดลองใช้ในโซล · ไม่ต้องล็อกอิน',
+        heroLine1: 'ค้นหาสไตล์ของคุณในโซล',
+        heroLine2: 'แผนที่ร้านที่ใช่ และ',
+        heroLine3: 'เส้นทางช้อปปิ้งสุดสมาร์ท',
+        heroCta: 'สร้างเส้นทางช้อปในโซล',
+        btnGps: 'ใช้ตำแหน่งปัจจุบันของฉัน (GPS)',
+        btnGenerate: 'ดูแผนที่ เส้นทาง และคูปอง',
+        btnCoupon: 'รับคูปองทดลองใช้',
+        ctaBtn: 'รับเส้นทางช้อปปิ้งโซลของฉัน'
+      },
+      tl: {
+        ...EN_BASE,
+        heroBadge: 'Seoul Pilot · Walang Login o Bayad',
+        heroLine1: 'Hanapin ang Iyong Seoul Style,',
+        heroLine2: 'Mapa ng Mga Tindahan at',
+        heroLine3: 'Matalinong Shopping Route',
+        heroCta: 'Gawin ang Aking Seoul Route',
+        btnGps: 'Gamitin ang kasalukuyang lokasyon (GPS)',
+        btnGenerate: 'Ipakita ang Mapa, Ruta at Kupon',
+        btnCoupon: 'Kunin ang Kupon',
+        ctaBtn: 'Kunin ang Aking Seoul Shopping Course'
+      },
+      id: {
+        ...EN_BASE,
+        heroBadge: 'Uji Coba Seoul · Tanpa Login & Biaya',
+        heroLine1: 'Temukan Gaya Seoulmu,',
+        heroLine2: 'Peta Toko Pilihan &',
+        heroLine3: 'Rute Belanja Cerdas',
+        heroCta: 'Buat Rute Belanja Seoul',
+        btnGps: 'Gunakan lokasi saat ini (GPS)',
+        btnGenerate: 'Lihat Peta, Rute & Kupon',
+        btnCoupon: 'Terbitkan Kupon',
+        ctaBtn: 'Dapatkan Rute Belanja Seoul'
+      },
+      fr: {
+        ...EN_BASE,
+        heroBadge: 'Pilote à Séoul · Sans connexion ni paiement',
+        heroLine1: 'Trouvez votre style à Séoul,',
+        heroLine2: 'Boutiques sur carte &',
+        heroLine3: 'Itinéraire shopping malin',
+        heroCta: 'Créer mon itinéraire à Séoul',
+        btnGps: 'Utiliser ma position actuelle (GPS)',
+        btnGenerate: 'Voir la carte, le trajet et le coupon',
+        btnCoupon: 'Obtenir le coupon',
+        ctaBtn: 'Recevoir mon parcours à Séoul'
+      },
+      es: {
+        ...EN_BASE,
+        heroBadge: 'Piloto en Seúl · Sin registro ni pagos',
+        heroLine1: 'Encuentra tu estilo en Seúl,',
+        heroLine2: 'Mapa de tiendas y',
+        heroLine3: 'Ruta de compras inteligente',
+        heroCta: 'Crear mi ruta en Seúl',
+        btnGps: 'Usar mi ubicación actual (GPS)',
+        btnGenerate: 'Ver mapa, ruta y cupón',
+        btnCoupon: 'Emitir cupón',
+        ctaBtn: 'Recibir mi ruta de compras en Seúl'
+      },
+      tr: {
+        ...EN_BASE,
+        heroBadge: 'Seul Pilot · Giriş ve Ödeme Yok',
+        heroLine1: 'Seul Tarzını Keşfet,',
+        heroLine2: 'Haritada Mağazalar ve',
+        heroLine3: 'Akıllı Alışveriş Rotası',
+        heroCta: 'Seul Rotamı Oluştur',
+        btnGps: 'Mevcut konumumu kullan (GPS)',
+        btnGenerate: 'Harita, Rota ve Kuponu Göster',
+        btnCoupon: 'Kupon Oluştur',
+        ctaBtn: 'Seul Alışveriş Rotamı Al'
+      },
+      it: {
+        ...EN_BASE,
+        heroBadge: 'Pilota a Seul · Senza login o pagamento',
+        heroLine1: 'Trova il tuo stile a Seul,',
+        heroLine2: 'Negozi sulla mappa e',
+        heroLine3: 'Percorso shopping smart',
+        heroCta: 'Crea il mio percorso a Seul',
+        btnGps: 'Usa la mia posizione attuale (GPS)',
+        btnGenerate: 'Mostra mappa, percorso e coupon',
+        btnCoupon: 'Ottieni coupon',
+        ctaBtn: 'Ricevi il mio percorso a Seul'
+      },
+      de: {
+        ...EN_BASE,
+        heroBadge: 'Seoul Pilot · Kein Login oder Zahlung',
+        heroLine1: 'Finde deinen Seoul-Style,',
+        heroLine2: 'Passende Stores auf der Karte &',
+        heroLine3: 'Smarte Shopping-Route',
+        heroCta: 'Meine Seoul-Route erstellen',
+        btnGps: 'Aktuellen Standort nutzen (GPS)',
+        btnGenerate: 'Karte, Route & Coupon anzeigen',
+        btnCoupon: 'Coupon ausstellen',
+        ctaBtn: 'Meine Seoul-Shopping-Route erhalten'
+      },
+      pl: {
+        ...EN_BASE,
+        heroBadge: 'Pilotaż w Seulu · Bez logowania i opłat',
+        heroLine1: 'Znajdź swój styl w Seulu,',
+        heroLine2: 'Sklepy na mapie i',
+        heroLine3: 'Sprytna trasa zakupowa',
+        heroCta: 'Utwórz trasę w Seulu',
+        btnGps: 'Użyj bieżącej lokalizacji (GPS)',
+        btnGenerate: 'Pokaż mapę, trasę i kupon',
+        btnCoupon: 'Wydaj kupon',
+        ctaBtn: 'Odbierz spersonalizowaną trasę'
+      }
+    };
+
+    // 서울 6개 주요 구 데이터 (GPS 좌표 + 샘플 지도 핀 + 스타일별 추천 매장 후보)
+    const SEOUL_DISTRICTS = {
+      seongdong: {
+        nameEn: 'Seongdong-gu (Seongsu)',
+        nameKo: '성동구 (성수동)',
+        lat: 37.5445,
+        lng: 127.0560,
+        codeTag: 'SEONGSU',
+        totalTime: '~2h 10m',
+        walkTime: '16 min walk',
+        pins: [
+          { x: 115, y: 148 },
+          { x: 245, y: 88 },
+          { x: 370, y: 126 }
+        ],
+        spots: {
+          street: [
+            { name: 'Seongsu Street Flagship Zone (Sample)', desc: 'Graphic hoodies, wide denim & Korean street labels around Yeonmujang-gil.', stay: '45 min' },
+            { name: 'Designer Footwear & Sneaker Space (Sample)', desc: 'Limited sneaker drops and casual outerwear within a 6-minute walk.', stay: '35 min' },
+            { name: 'Seongsu Multi-Brand Select Shop (Sample)', desc: 'Curated local streetwear & caps along Cafe Street.', stay: '35 min' }
+          ],
+          minimal: [
+            { name: 'Atelier Minimal Apparel House (Sample)', desc: 'Structured blazers, neutral knitwear, and tailored trousers.', stay: '40 min' },
+            { name: 'Seongsu Clean Basic Store (Sample)', desc: 'Everyday shirts and outerwear fitting mid-range budgets.', stay: '35 min' },
+            { name: 'Lifestyle & Leather Goods Studio (Sample)', desc: 'Minimal totes and clean seasonal layers near Ttukseom.', stay: '40 min' }
+          ],
+          vintage: [
+            { name: 'Seongsu Vintage Archive Loft (Sample)', desc: 'Curated 90s jackets, denim, and one-off vintage tops.', stay: '45 min' },
+            { name: 'Indie Designer Showroom (Sample)', desc: 'Small-batch Korean indie pieces and reconstructed denim.', stay: '35 min' },
+            { name: 'Editorial Select Market (Sample)', desc: 'Artisanal accessories and curated secondhand finds.', stay: '35 min' }
+          ],
+          acc: [
+            { name: 'Sculptural Eyewear & Object Shop (Sample)', desc: 'Statement sunglasses and architectural fashion displays.', stay: '35 min' },
+            { name: 'Local Bag & Leather Workshop (Sample)', desc: 'Daily crossbody bags and minimalist cardholders.', stay: '40 min' },
+            { name: 'Silver Jewelry & Hat Studio (Sample)', desc: 'Handcrafted silver rings and headwear in one block.', stay: '35 min' }
+          ]
+        }
+      },
+      mapo: {
+        nameEn: 'Mapo-gu (Hongdae / Yeonnam)',
+        nameKo: '마포구 (홍대 · 연남)',
+        lat: 37.5563,
+        lng: 126.9237,
+        codeTag: 'HONGDAE',
+        totalTime: '~2h 00m',
+        walkTime: '14 min walk',
+        pins: [
+          { x: 105, y: 92 },
+          { x: 235, y: 145 },
+          { x: 365, y: 78 }
+        ],
+        spots: {
+          street: [
+            { name: 'Hongdae Youth Street Hub (Sample)', desc: 'Oversized hoodies, cargo pants, and affordable street staples.', stay: '45 min' },
+            { name: 'Mapo Korean SPA Flagship (Sample)', desc: 'Multi-floor casual essentials easy to compare by budget.', stay: '35 min' },
+            { name: 'Yeonnam Alley Street Boutique (Sample)', desc: 'Trendy caps, sneakers, and youth outerwear.', stay: '30 min' }
+          ],
+          minimal: [
+            { name: 'Hongdae Basic Standard Store (Sample)', desc: 'Clean slacks, crisp tees, and seasonal coats.', stay: '40 min' },
+            { name: 'Yeonnam Quiet Wardrobe (Sample)', desc: 'Soft monochrome knitwear and light trenches.', stay: '35 min' },
+            { name: 'Design Object & Minimal Goods (Sample)', desc: 'Clean everyday totes and accessories.', stay: '30 min' }
+          ],
+          vintage: [
+            { name: 'Hongdae Underground Vintage Row (Sample)', desc: 'Dense cluster of affordable vintage jackets and tees.', stay: '45 min' },
+            { name: 'Yeonnam Curated Vintage Shop (Sample)', desc: 'Hand-picked European and Japanese vintage outerwear.', stay: '35 min' },
+            { name: 'Indie Print & Thrift Studio (Sample)', desc: 'Unique shirts and retro bags.', stay: '30 min' }
+          ],
+          acc: [
+            { name: 'Hongdae Bag & Backpack Concept (Sample)', desc: 'Nylon backpacks and everyday commuter bags.', stay: '35 min' },
+            { name: 'Yeonnam Silver & Ring Bar (Sample)', desc: 'Custom-fit silver jewelry and hair accessories.', stay: '35 min' },
+            { name: 'Trendy Eyewear & Cap Store (Sample)', desc: 'Budget-friendly sunglasses and street caps.', stay: '30 min' }
+          ]
+        }
+      },
+      jung: {
+        nameEn: 'Jung-gu (Myeongdong)',
+        nameKo: '중구 (명동 · 을지로)',
+        lat: 37.5636,
+        lng: 126.9826,
+        codeTag: 'MYEONGDONG',
+        totalTime: '~1h 55m',
+        walkTime: '12 min walk',
+        pins: [
+          { x: 120, y: 128 },
+          { x: 255, y: 112 },
+          { x: 375, y: 152 }
+        ],
+        spots: {
+          street: [
+            { name: 'Myeongdong Multi-Label Select Store (Sample)', desc: 'Hundreds of Korean street & casual brands in one building.', stay: '45 min' },
+            { name: 'Central Streetwear & Footwear Store (Sample)', desc: 'Fast-moving sneaker and sportswear releases.', stay: '35 min' },
+            { name: 'Euljiro Indie Label Loft (Sample)', desc: 'Graphic tees and trendy outerwear nearby.', stay: '25 min' }
+          ],
+          minimal: [
+            { name: 'Myeongdong Korean SPA Tower (Sample)', desc: 'Tax-free friendly basic wear, slacks, and coats.', stay: '40 min' },
+            { name: 'Central Department Edit Floor (Sample)', desc: 'Contemporary clean tailoring and knitwear.', stay: '40 min' },
+            { name: 'Euljiro Minimal Leather Corner (Sample)', desc: 'Structured work bags and belts.', stay: '25 min' }
+          ],
+          vintage: [
+            { name: 'Myeongdong Arcade Vintage Spot (Sample)', desc: 'Retro denim and curated leather jackets.', stay: '35 min' },
+            { name: 'Euljiro Hidden Archive Shop (Sample)', desc: 'Print tees, workwear, and vintage eyewear.', stay: '40 min' },
+            { name: 'Chungmuro Select Vintage (Sample)', desc: 'Curated shirts and accessories.', stay: '30 min' }
+          ],
+          acc: [
+            { name: 'Myeongdong Eyewear Flagship (Sample)', desc: 'Popular Korean sunglasses and optical frames.', stay: '35 min' },
+            { name: 'Central Jewelry & Scarf Arcade (Sample)', desc: 'Gift-ready earrings, scarves, and small leather goods.', stay: '35 min' },
+            { name: 'Euljiro Bag Showroom (Sample)', desc: 'Canvas and leather daily bags.', stay: '30 min' }
+          ]
+        }
+      },
+      gangnam: {
+        nameEn: 'Gangnam-gu (Garosugil)',
+        nameKo: '강남구 (가로수길 · 압구정)',
+        lat: 37.5208,
+        lng: 127.0229,
+        codeTag: 'GANGNAM',
+        totalTime: '~2h 15m',
+        walkTime: '15 min walk',
+        pins: [
+          { x: 110, y: 74 },
+          { x: 240, y: 132 },
+          { x: 372, y: 102 }
+        ],
+        spots: {
+          street: [
+            { name: 'Apgujeong Street Concept Store (Sample)', desc: 'High-end street fashion and limited collaborations.', stay: '45 min' },
+            { name: 'Garosugil Casual Flagship (Sample)', desc: 'Clean Korean casualwear and seasonal jackets.', stay: '40 min' },
+            { name: 'Sinsa Sneaker & Cap Gallery (Sample)', desc: 'Curated footwear and street accessories.', stay: '35 min' }
+          ],
+          minimal: [
+            { name: 'Garosugil Contemporary Boutique (Sample)', desc: 'Sleek wool coats, minimalist shirts, and neutral palettes.', stay: '45 min' },
+            { name: 'Sinsa Tailored Wardrobe (Sample)', desc: 'Smart office silhouettes and premium basics.', stay: '40 min' },
+            { name: 'Apgujeong Minimalist Select (Sample)', desc: 'Refined knitwear and tailored trousers.', stay: '35 min' }
+          ],
+          vintage: [
+            { name: 'Sinsa Luxury Vintage Room (Sample)', desc: 'Authenticated designer archive pieces and outerwear.', stay: '45 min' },
+            { name: 'Garosugil Alley Thrift Studio (Sample)', desc: 'Curated denim and unique knit pieces.', stay: '35 min' },
+            { name: 'Apgujeong Archive Corner (Sample)', desc: 'Retro bags and statement jackets.', stay: '35 min' }
+          ],
+          acc: [
+            { name: 'Garosugil Eyewear & Scent Flagship (Sample)', desc: 'Iconic Korean sunglasses and wearable gifts.', stay: '40 min' },
+            { name: 'Sinsa Designer Handbag Studio (Sample)', desc: 'Trendy Korean leather handbags.', stay: '40 min' },
+            { name: 'Apgujeong Fine Jewelry Edit (Sample)', desc: 'Delicate rings, necklaces, and hair pieces.', stay: '35 min' }
+          ]
+        }
+      },
+      yongsan: {
+        nameEn: 'Yongsan-gu (Hannam)',
+        nameKo: '용산구 (한남 · 이태원)',
+        lat: 37.5347,
+        lng: 127.0025,
+        codeTag: 'HANNAM',
+        totalTime: '~2h 05m',
+        walkTime: '15 min walk',
+        pins: [
+          { x: 115, y: 108 },
+          { x: 248, y: 74 },
+          { x: 360, y: 146 }
+        ],
+        spots: {
+          street: [
+            { name: 'Hannam-dong Street Flagship (Sample)', desc: 'Popular Korean graphic wear and relaxed silhouettes.', stay: '40 min' },
+            { name: 'Itaewon Athletic & Denim Spot (Sample)', desc: 'Workwear jackets, cargos, and sneakers.', stay: '35 min' },
+            { name: 'Hannam Hill Select Loft (Sample)', desc: 'Trendy unisex street labels.', stay: '35 min' }
+          ],
+          minimal: [
+            { name: 'Hannam Atelier Showroom (Sample)', desc: 'Editorial Korean womenswear & menswear collections.', stay: '45 min' },
+            { name: 'Minimalist Knit & Coat House (Sample)', desc: 'Tailored silhouettes on main Hannam shopping street.', stay: '35 min' },
+            { name: 'Quiet Luxury Basic Studio (Sample)', desc: 'High-quality tees, shirts, and leather belts.', stay: '30 min' }
+          ],
+          vintage: [
+            { name: 'Itaewon Vintage Street Row (Sample)', desc: 'Classic leather jackets, vintage tees, and boots.', stay: '45 min' },
+            { name: 'Hannam Curated Archive (Sample)', desc: 'Selected designer vintage and denim.', stay: '35 min' },
+            { name: 'Noksapyeong Indie Thrift (Sample)', desc: 'Retro outerwear and hats.', stay: '30 min' }
+          ],
+          acc: [
+            { name: 'Hannam Designer Bag House (Sample)', desc: 'Signature shoulder bags and mini pouches.', stay: '40 min' },
+            { name: 'Hannam Eyewear & Jewelry Room (Sample)', desc: 'Modern frames and sculptural earrings.', stay: '35 min' },
+            { name: 'Leather Goods & Fragrance Stop (Sample)', desc: 'Travel-ready leather pouches and gifts.', stay: '30 min' }
+          ]
+        }
+      },
+      jongno: {
+        nameEn: 'Jongno-gu (Ikseon / Samcheong)',
+        nameKo: '종로구 (익선 · 삼청)',
+        lat: 37.5735,
+        lng: 126.9896,
+        codeTag: 'JONGNO',
+        totalTime: '~1h 50m',
+        walkTime: '13 min walk',
+        pins: [
+          { x: 125, y: 145 },
+          { x: 245, y: 98 },
+          { x: 365, y: 118 }
+        ],
+        spots: {
+          street: [
+            { name: 'Ikseon Alley Casual Select (Sample)', desc: 'Relaxed Korean dailywear and graphic sweatshirts.', stay: '35 min' },
+            { name: 'Seochon Street & Canvas Spot (Sample)', desc: 'Everyday sneakers, caps, and light jackets.', stay: '35 min' },
+            { name: 'Samcheong Lifestyle Apparel (Sample)', desc: 'Comfortable cotton layers and outerwear.', stay: '30 min' }
+          ],
+          minimal: [
+            { name: 'Samcheong Minimal Linen & Coat (Sample)', desc: 'Calm earth-tone outerwear and shirts.', stay: '40 min' },
+            { name: 'Bukchon Craft Wardrobe (Sample)', desc: 'Clean modern silhouettes inspired by Korean craft.', stay: '35 min' },
+            { name: 'Seochon Basic Studio (Sample)', desc: 'Everyday knits and trousers.', stay: '25 min' }
+          ],
+          vintage: [
+            { name: 'Ikseon Retro Vintage Corner (Sample)', desc: 'Curated retro vests, jackets, and patterned shirts.', stay: '35 min' },
+            { name: 'Dongmyo / Jongno Archive Stop (Sample)', desc: 'Classic workwear and vintage denim.', stay: '40 min' },
+            { name: 'Seochon Indie Thrift Shop (Sample)', desc: 'Unique small-batch secondhand wear.', stay: '25 min' }
+          ],
+          acc: [
+            { name: 'Ikseon Handmade Jewelry Alley (Sample)', desc: 'Local silver rings and delicate accessories.', stay: '35 min' },
+            { name: 'Samcheong Leather Bag Studio (Sample)', desc: 'Crafted leather totes and wallets.', stay: '35 min' },
+            { name: 'Bukchon Hat & Scarf Boutique (Sample)', desc: 'Lightweight scarves and modern headwear.', stay: '25 min' }
+          ]
+        }
+      }
+    };
+
+    let currentLang = 'en';
+    let selectedDistrict = 'seongdong';
+    let lastGeneratedSummary = null;
+    let currentCouponCode = 'KSM-SEONGSU-PILOT';
+
+    // 언어 드롭다운 렌더링
+    function renderLanguageDropdown() {
+      const dropdown = document.getElementById('langDropdown');
+      dropdown.innerHTML = LANGUAGES.map((lang) => `
+        <button type="button" class="lang-option ${lang.code === currentLang ? 'active' : ''}" onclick="setLanguage('${lang.code}')">
+          <span>${lang.label}</span>
+          <span style="font-size:10px; opacity:0.7;">${lang.short}</span>
+        </button>
+      `).join('');
+    }
+
+    function setLanguage(code) {
+      currentLang = code;
+      document.documentElement.lang = code;
+      const langObj = LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
+      document.getElementById('currentLangLabel').textContent = langObj.short;
+
+      const dict = TRANSLATIONS[code] || EN_BASE;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) {
+          el.setAttribute('placeholder', dict[key]);
+        }
+      });
+
+      // 서울 구 버튼 라벨도 한국어 선택 시 한국어로 전환
+      document.querySelectorAll('.district-pill').forEach((btn) => {
+        const key = btn.getAttribute('data-district');
+        const dist = SEOUL_DISTRICTS[key];
+        if (dist) {
+          btn.textContent = code === 'ko' ? dist.nameKo : dist.nameEn;
+        }
+      });
+
+      renderLanguageDropdown();
+      document.getElementById('langDropdown').classList.remove('open');
+      document.getElementById('langBtn').setAttribute('aria-expanded', 'false');
+
+      // 이미 결과가 열려 있으면 라벨 갱신
+      if (document.getElementById('resultArea').classList.contains('visible')) {
+        generateCourse(false);
+      }
+    }
+
+    document.getElementById('langBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('langDropdown');
+      const isOpen = dropdown.classList.toggle('open');
+      this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (e) {
+      const picker = document.querySelector('.lang-picker');
+      if (picker && !picker.contains(e.target)) {
+        document.getElementById('langDropdown').classList.remove('open');
+        document.getElementById('langBtn').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // 히어로 마우스 패럴랙스 (역동적 인터랙션)
+    const heroSection = document.getElementById('heroSection');
+    const parallaxK = document.getElementById('parallaxK');
+    const floatChips = document.querySelectorAll('.float-chip');
+
+    heroSection.addEventListener('mousemove', (e) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rect = heroSection.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width - 0.5;
+      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+
+      if (parallaxK) {
+        parallaxK.style.transform = `translate3d(${relX * 22}px, ${relY * 22}px, 0) rotateX(${-relY * 10}deg) rotateY(${relX * 10}deg)`;
+      }
+
+      floatChips.forEach((chip) => {
+        const depth = Number(chip.getAttribute('data-depth') || 16);
+        chip.style.transform = `translate3d(${relX * depth}px, ${relY * depth}px, 0)`;
+      });
+    });
+
+    heroSection.addEventListener('mouseleave', () => {
+      if (parallaxK) parallaxK.style.transform = '';
+      floatChips.forEach((chip) => (chip.style.transform = ''));
+    });
+
+    // 스크롤 진행률 및 Scrollspy
     function updateScrollUI() {
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -1635,39 +2750,31 @@
       targets.forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 200) {
-          activeId = id;
-        }
+        if (el.getBoundingClientRect().top <= 200) activeId = id;
       });
 
       document.querySelectorAll('.nav-pill').forEach((pill) => {
-        if (pill.getAttribute('data-target') === activeId) {
-          pill.classList.add('active');
-        } else {
-          pill.classList.remove('active');
-        }
+        pill.classList.toggle('active', pill.getAttribute('data-target') === activeId);
       });
     }
 
     window.addEventListener('scroll', updateScrollUI, { passive: true });
-    window.addEventListener('load', updateScrollUI);
+    window.addEventListener('load', () => {
+      renderLanguageDropdown();
+      updateScrollUI();
+    });
 
-    // 2. 스크롤 스토리텔링 Reveal
+    // 스크롤 스토리텔링 Reveal
     const revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-          }
+          if (entry.isIntersecting) entry.target.classList.add('is-visible');
         });
       },
       { threshold: 0.14 }
     );
-
     document.querySelectorAll('.story-reveal').forEach((el) => revealObserver.observe(el));
 
-    // 3. 인터랙티브 카드 제어
     function activateProblemCard(card) {
       document.querySelectorAll('#problemCards .interactive-card').forEach((c) => c.classList.remove('is-active'));
       card.classList.add('is-active');
@@ -1678,263 +2785,208 @@
       stepCard.classList.add('is-active');
     }
 
-    // 4. 핵심 기능 입력 제어
-    function toggleMember(checkbox) {
-      const row = checkbox.closest('.family-row');
-      if (checkbox.checked) {
-        row.classList.add('active');
-      } else {
-        row.classList.remove('active');
-      }
+    function toggleStyleCard(btn) {
+      btn.classList.toggle('selected');
     }
 
-    function selectStyle(btn) {
-      const wrap = btn.closest('.style-pills');
-      wrap.querySelectorAll('.style-pill').forEach((el) => el.classList.remove('selected'));
+    function selectDistrict(btn) {
+      document.querySelectorAll('.district-pill').forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedDistrict = btn.getAttribute('data-district');
+    }
+
+    function selectBudget(btn) {
+      document.querySelectorAll('#budgetRow .preset-btn').forEach((b) => b.classList.remove('selected'));
       btn.classList.add('selected');
     }
 
-    function setBudget(amount) {
-      document.getElementById('budgetInput').value = amount;
+    // 실제 브라우저 위치 설정 동의 (GPS) 처리
+    function detectLocation() {
+      const statusBox = document.getElementById('gpsStatus');
+      statusBox.classList.add('visible');
+
+      if (!navigator.geolocation) {
+        statusBox.textContent = currentLang === 'ko'
+          ? '이 브라우저는 위치 기능을 지원하지 않습니다. 아래에서 서울 구를 선택해 주세요.'
+          : 'Geolocation is not supported by your browser. Please pick a Seoul district below.';
+        return;
+      }
+
+      statusBox.textContent = currentLang === 'ko'
+        ? '현재 위치를 확인하는 중입니다...'
+        : 'Checking your current location...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const inSeoul = latitude >= 37.41 && latitude <= 37.70 && longitude >= 126.76 && longitude <= 127.19;
+
+          let closestKey = 'seongdong';
+          let minDist = Infinity;
+
+          Object.entries(SEOUL_DISTRICTS).forEach(([key, d]) => {
+            const dist = Math.pow(latitude - d.lat, 2) + Math.pow(longitude - d.lng, 2);
+            if (dist < minDist) {
+              minDist = dist;
+              closestKey = key;
+            }
+          });
+
+          const btn = document.querySelector(`.district-pill[data-district="${closestKey}"]`);
+          if (btn) selectDistrict(btn);
+
+          const distObj = SEOUL_DISTRICTS[closestKey];
+          const distLabel = currentLang === 'ko' ? distObj.nameKo : distObj.nameEn;
+
+          if (inSeoul) {
+            statusBox.textContent = currentLang === 'ko'
+              ? `위치 동의 완료! 가장 가까운 지역(${distLabel})으로 선택되었습니다.`
+              : `Location confirmed! Matched to nearest district: ${distLabel}.`;
+          } else {
+            statusBox.textContent = currentLang === 'ko'
+              ? `현재 위치가 서울 외 지역입니다. 체험용으로 ${distLabel}을 선택했으며 아래에서 다른 구를 고를 수 있습니다.`
+              : `Your GPS is outside Seoul. Showing ${distLabel} as a preview—you can pick any Seoul district below.`;
+          }
+        },
+        () => {
+          statusBox.textContent = currentLang === 'ko'
+            ? '위치 권한이 허용되지 않았습니다. 아래에서 서울 내 구를 직접 선택해 주세요.'
+            : 'Location permission was declined. Please choose a Seoul district below.';
+        },
+        { timeout: 6000 }
+      );
     }
 
-    function setHours(hours) {
-      document.getElementById('hoursInput').value = hours;
+    // 지도 핀 & 매장 카드 상호 강조
+    function highlightStop(index) {
+      document.querySelectorAll('.store-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('.map-pin').forEach((pin, i) => {
+        pin.classList.toggle('active', i === index);
+      });
     }
 
-    function toggleKoreanHelper() {
-      const resultArea = document.getElementById('resultArea');
-      const btn = document.getElementById('toggleKoBtn');
-      resultArea.classList.toggle('show-ko');
-      btn.classList.toggle('active');
-    }
-
-    const MEMBER_LABELS = {
-      self: { ko: '본인', mn: 'Өөртөө' },
-      spouse: { ko: '배우자', mn: 'Ханьдаа' },
-      parents: { ko: '부모님', mn: 'Аав ээждээ' },
-      child: { ko: '아이', mn: 'Хүүхдэдээ' }
-    };
-
-    const STYLE_LABELS = {
-      casual: { ko: '캐주얼·편한 옷', mn: 'өдөр тутмын энгийн загвар' },
-      neat: { ko: '단정·출근복', mn: 'цэвэрхэн, ажил хэрэгч загвар' },
-      warm: { ko: '따뜻한 외투·보온', mn: 'дулаан гадуур хувцас' },
-      kids: { ko: '아동복·선물용', mn: 'хүүхдийн болон бэлгийн хувцас' }
-    };
-
-    function buildStorePlan(selections, budget, hours) {
-      const styles = selections.map((s) => s.style);
-      const members = selections.map((s) => s.member);
-      const hasCasualOrMultiple = styles.includes('casual') || selections.length >= 2;
-      const hasNeat = styles.includes('neat');
-      const hasWarm = styles.includes('warm');
-      const hasKids = members.includes('child') || styles.includes('kids');
-      const isCompactBudget = budget <= 250000;
-
-      const candidates = [];
-
-      if (hasCasualOrMultiple || isCompactBudget) {
-        const matchedMembers = selections
-          .filter((s) => s.style === 'casual' || s.member === 'self' || s.member === 'spouse' || s.member === 'child')
-          .map((s) => MEMBER_LABELS[s.member]);
-
-        const targetTextMn = matchedMembers.length > 0
-          ? matchedMembers.map((m) => m.mn).join(', ')
-          : selections.map((s) => MEMBER_LABELS[s.member].mn).join(', ');
-
-        const targetTextKo = matchedMembers.length > 0
-          ? matchedMembers.map((m) => m.ko).join(', ')
-          : selections.map((s) => MEMBER_LABELS[s.member].ko).join(', ');
-
-        candidates.push({
-          nameMn: 'TOPTEN10 эсвэл SPAO (Солонгос SPA дэлгүүр)',
-          nameKo: '탑텐 또는 스파오 (한국 SPA 의류 매장)',
-          targetMn: `Зориулалт: ${targetTextMn}`,
-          targetKo: `추천 대상: ${targetTextKo}`,
-          reasonMn: 'Нэг дор өдөр тутмын энгийн хувцас, дулаан дотуур хувцас болон гэр бүлийн хувцсыг боломжийн үнээр харьцуулж авах боломжтой.',
-          reasonKo: '한 곳에서 일상복, 보온 이너웨어, 가족 옷을 부담 없는 가격대로 비교해 고를 수 있습니다.',
-          orderNoteMn: 'Эхлээд олон хүний хувцас нэг дор байгаа дэлгүүрээр орвол цагаа хэмнэж, нийт төсвөө хуваарилахад амар байна.',
-          orderNoteKo: '먼저 여러 가족의 옷을 한곳에서 볼 수 있는 매장에 들러 시간을 아끼고 총예산을 배분하기 좋습니다.'
-        });
-      }
-
-      if (hasNeat) {
-        const neatMembers = selections.filter((s) => s.style === 'neat').map((s) => MEMBER_LABELS[s.member]);
-        candidates.push({
-          nameMn: 'MUSINSA STANDARD эсвэл 8seconds',
-          nameKo: '무신사 스탠다드 또는 에잇세컨즈',
-          targetMn: `Зориулалт: ${neatMembers.map((m) => m.mn).join(', ')}`,
-          targetKo: `추천 대상: ${neatMembers.map((m) => m.ko).join(', ')}`,
-          reasonMn: 'Цэвэрхэн өдөр тутмын болон ажил хэрэгч загварын цамц, өмд, пиджакийн сонголт тодорхой тул хурдан сонгоход тохиромжтой.',
-          reasonKo: '단정하고 깔끔한 셔츠, 바지, 재킷 등 기본 의류 구성이 명확해 빠르게 고르기 좋습니다.',
-          orderNoteMn: 'Үндсэн хувцасны дараа цэвэрхэн загварын хувцсыг үлдсэн төсөвтөө тааруулан сонгохыг санал болголоо.',
-          orderNoteKo: '기본 의류를 먼저 본 뒤 남은 예산에 맞춰 단정한 스타일의 옷을 고르는 순서로 배치했습니다.'
-        });
-      }
-
-      if (hasKids && (hours >= 3 || candidates.length === 0)) {
-        candidates.push({
-          nameMn: 'Хүүхдийн хувцасны дэлгүүр (Ж: TOPTEN KIDS, Moimoln)',
-          nameKo: '아동복 전문 매장 (예: 탑텐 키즈, 모이몰른)',
-          targetMn: 'Зориулалт: Хүүхдэдээ / бэлгийн хувцас',
-          targetKo: '추천 대상: 아이 · 선물용',
-          reasonMn: 'Хүүхдийн биед эвтэйхэн материалтай, өдөр тутмын болон бэлэглэхэд тохиромжтой хувцас төвлөрсөн байдаг.',
-          reasonKo: '아이 피부에 편한 소재의 일상복과 선물용 의류가 모여 있어 고르기 수월합니다.',
-          orderNoteMn: 'Хүүхдийн хувцас нь хэмжээ, загварыг тусад нь шалгах шаардлагатай тул дунд ээлжинд төлөвлөлөө.',
-          orderNoteKo: '아이 옷은 치수와 디자인을 따로 확인해야 하므로 중간 순서에 배치했습니다.'
-        });
-      }
-
-      if (hasWarm) {
-        const warmMembers = selections.filter((s) => s.style === 'warm').map((s) => MEMBER_LABELS[s.member]);
-        candidates.push({
-          nameMn: isCompactBudget
-            ? 'SPA дэлгүүрийн өвлийн хэсэг эсвэл аутлет аутдоор'
-            : 'Солонгос аутдоор дэлгүүр (Ж: K2, Nepa, Black Yak)',
-          nameKo: isCompactBudget
-            ? 'SPA 겨울 아우터 코너 또는 아울렛 아웃도어 매장'
-            : '한국 아웃도어 매장 (예: K2, 네파, 블랙야크)',
-          targetMn: `Зориулалт: ${warmMembers.map((m) => m.mn).join(', ')}`,
-          targetKo: `추천 대상: ${warmMembers.map((m) => m.ko).join(', ')}`,
-          reasonMn: 'Салхи, хүйтнээс хамгаалах дулаан гадуур хувцсыг гэр бүлийн гишүүдийн хэрэгцээнд тааруулан сонгох боломжтой.',
-          reasonKo: '바람과 추위를 막아주는 따뜻한 외투를 가족 구성원 필요에 맞춰 고를 수 있습니다.',
-          orderNoteMn: 'Дулаан гадуур хувцас овор ихтэй тул хамгийн сүүлд авбал дэлгүүр хэсэхэд биед ачаалал багатай.',
-          orderNoteKo: '두꺼운 외투는 부피가 크므로 가장 마지막 순서에 구매해야 이동할 때 부담이 적습니다.'
-        });
-      }
-
-      let maxStops = 3;
-      if (hours <= 2) maxStops = 2;
-      else if (hours >= 6) maxStops = 4;
-
-      const finalStops = candidates.slice(0, maxStops);
-      if (finalStops.length === 0) {
-        finalStops.push({
-          nameMn: 'TOPTEN10 эсвэл SPAO (Нийтийн SPA дэлгүүр)',
-          nameKo: '탑텐 또는 스파오 (종합 의류 매장)',
-          targetMn: `Зориулалт: ${selections.map((s) => MEMBER_LABELS[s.member].mn).join(', ')}`,
-          targetKo: `추천 대상: ${selections.map((s) => MEMBER_LABELS[s.member].ko).join(', ')}`,
-          reasonMn: 'Төрөл бүрийн загварыг нэг дороос үзэж цаг хэмнэх боломжтой.',
-          reasonKo: '다양한 스타일을 한곳에서 보고 시간을 아낄 수 있습니다.',
-          orderNoteMn: 'Хязгаарлагдмал цагт багтаан нэг дэлгүүрээс эхлэхийг санал болголоо.',
-          orderNoteKo: '제한된 시간 안에 한 매장에서 먼저 살펴보는 것을 제안합니다.'
-        });
-      }
-
-      return finalStops;
-    }
-
-    document.getElementById('guideForm').addEventListener('submit', function (e) {
-      e.preventDefault();
+    // 코스 & 지도 생성
+    function generateCourse(shouldScroll = true) {
       const errorBox = document.getElementById('formError');
       errorBox.style.display = 'none';
 
-      const selections = [];
-      document.querySelectorAll('.family-row').forEach((row) => {
-        const cb = row.querySelector('input[type="checkbox"]');
-        if (cb.checked) {
-          const member = row.getAttribute('data-member');
-          const selectedBtn = row.querySelector('.style-pill.selected');
-          const style = selectedBtn ? selectedBtn.getAttribute('data-style') : 'casual';
-          selections.push({ member, style });
-        }
-      });
+      const selectedStyles = Array.from(document.querySelectorAll('.style-card-btn.selected')).map((el) =>
+        el.getAttribute('data-style')
+      );
 
-      const budget = Number(document.getElementById('budgetInput').value);
-      const hours = Number(document.getElementById('hoursInput').value);
-
-      if (selections.length === 0) {
-        errorBox.textContent = '최소 1명 이상의 가족 구성원과 스타일을 선택해 주세요.';
+      if (selectedStyles.length === 0) {
+        errorBox.textContent = currentLang === 'ko'
+          ? '최소 1개 이상의 스타일을 선택해 주세요.'
+          : 'Please select at least one fashion style.';
         errorBox.style.display = 'block';
         return;
       }
 
-      if (!budget || budget < 10000) {
-        errorBox.textContent = '총예산을 10,000원 이상으로 입력해 주세요.';
-        errorBox.style.display = 'block';
-        return;
-      }
+      const keyword = document.getElementById('keywordInput').value.trim();
+      const budgetBtn = document.querySelector('#budgetRow .preset-btn.selected');
+      const budgetText = budgetBtn ? budgetBtn.getAttribute('data-budget') : '₩150k–₩400k';
+      const district = SEOUL_DISTRICTS[selectedDistrict] || SEOUL_DISTRICTS.seongdong;
 
-      if (!hours || hours < 1 || hours > 12) {
-        errorBox.textContent = '쇼핑 가능 시간을 1~12시간 사이로 입력해 주세요.';
-        errorBox.style.display = 'block';
-        return;
-      }
+      const primaryStyle = selectedStyles[0];
+      const spots = district.spots[primaryStyle] || district.spots.street;
+      const dict = TRANSLATIONS[currentLang] || EN_BASE;
+      const distName = currentLang === 'ko' ? district.nameKo : district.nameEn;
 
-      const stops = buildStorePlan(selections, budget, hours);
-      const formattedBudget = budget.toLocaleString('ko-KR');
+      // 상단 메타바 & 지도 태그
+      document.getElementById('courseMetaTitle').textContent = `${distName} · ${selectedStyles.map((s) => s.toUpperCase()).join(' + ')}`;
+      document.getElementById('courseTimeBadge').textContent = `${dict.estTimePrefix}: ${district.totalTime} (${district.walkTime})`;
+      document.getElementById('mapDistrictTag').textContent = `📍 ${distName}`;
 
-      const selectionTextMn = selections
-        .map((s) => `${MEMBER_LABELS[s.member].mn} (${STYLE_LABELS[s.style].mn})`)
-        .join(', ');
+      // SVG 동선 라인 및 핀 그리기
+      const pins = district.pins;
+      const pathD = `M ${pins[0].x} ${pins[0].y} L ${pins[1].x} ${pins[1].y} L ${pins[2].x} ${pins[2].y}`;
+      document.getElementById('routeBaseLine').setAttribute('d', pathD);
+      document.getElementById('routeAnimLine').setAttribute('d', pathD);
 
-      const selectionTextKo = selections
-        .map((s) => `${MEMBER_LABELS[s.member].ko}(${STYLE_LABELS[s.style].ko})`)
-        .join(', ');
-
-      const timeNoteMn = hours <= 2
-        ? `Боломжит ${hours} цагт багтаахын тулд ${stops.length} дэлгүүрийг дарааллууллаа.`
-        : `${hours} цагийн хугацаанд яарахгүйгээр ${stops.length} дэлгүүрээр дараалан зочлохыг санал болголоо.`;
-
-      const timeNoteKo = hours <= 2
-        ? `가능 시간 ${hours}시간 안에 맞추기 위해 ${stops.length}곳으로 방문 순서를 줄였습니다.`
-        : `${hours}시간 동안 무리 없이 ${stops.length}곳을 순서대로 들를 수 있도록 구성했습니다.`;
-
-      document.getElementById('resultSummary').innerHTML = `
-        <div class="mn-text">
-          <strong>Таны нөхцөл:</strong> ${selectionTextMn}<br />
-          <strong>Нийт төсөв:</strong> ${formattedBudget} вон · <strong>Хугацаа:</strong> ${hours} цаг<br />
-          ${timeNoteMn}
-        </div>
-        <div class="ko-sub">
-          입력 조건: ${selectionTextKo} / 총예산 ${formattedBudget}원 / ${hours}시간 — ${timeNoteKo}
-        </div>
-      `;
-
-      const cardsContainer = document.getElementById('storeCards');
-      cardsContainer.innerHTML = stops
-        .map((stop, idx) => `
-          <div class="store-card">
-            <div class="store-header">
-              <span class="store-order-badge">${idx + 1}-р зогсоол (${idx + 1}번째 방문)</span>
-              <span class="store-target">${stop.targetMn}</span>
-            </div>
-            <div class="store-name">${stop.nameMn}</div>
-            <div class="ko-sub" style="margin-bottom:10px;">${stop.nameKo} · ${stop.targetKo}</div>
-
-            <div class="store-detail-grid">
-              <div class="store-detail-block">
-                <span class="detail-label">Санал болгож буй шалтгаан (추천 이유)</span>
-                <div class="mn-text">${stop.reasonMn}</div>
-                <div class="ko-sub">${stop.reasonKo}</div>
-              </div>
-
-              <div class="store-detail-block">
-                <span class="detail-label">Зочлох дараалал (방문 순서 이유)</span>
-                <div class="mn-text">${stop.orderNoteMn}</div>
-                <div class="ko-sub">${stop.orderNoteKo}</div>
-              </div>
-            </div>
-          </div>
-        `)
+      const pinsGroup = document.getElementById('mapPinsGroup');
+      pinsGroup.innerHTML = pins
+        .map(
+          (p, i) => `
+          <g class="map-pin ${i === 0 ? 'active' : ''}" onclick="highlightStop(${i})">
+            <circle class="pin-radar" cx="${p.x}" cy="${p.y}" r="14" fill="rgba(91, 61, 245, 0.28)" />
+            <circle cx="${p.x}" cy="${p.y}" r="14" fill="#231B2E" stroke="#FFFFFF" stroke-width="3" />
+            <text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">${i + 1}</text>
+          </g>
+        `
+        )
         .join('');
+
+      // 매장 카드 렌더링
+      const storeCards = document.getElementById('storeCards');
+      storeCards.innerHTML = spots
+        .map(
+          (spot, i) => `
+          <div class="store-card ${i === 0 ? 'active' : ''}" onclick="highlightStop(${i})">
+            <div class="store-card-top">
+              <span class="stop-pill">${dict.stopLabel} ${i + 1}</span>
+              <span class="stop-time">~${spot.stay}</span>
+            </div>
+            <div class="store-name">${spot.name}</div>
+            <p class="store-desc">${spot.desc}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      // 쿠폰 코드 초기화
+      currentCouponCode = `KSM-${district.codeTag}-${primaryStyle.toUpperCase()}`;
+      document.getElementById('ticketCode').textContent = currentCouponCode;
+      document.getElementById('issuedTicket').classList.remove('visible');
 
       document.getElementById('resultEmptyState').style.display = 'none';
       const resultArea = document.getElementById('resultArea');
       resultArea.classList.add('visible');
 
-      lastScheduleSummaryKo = `${selectionTextKo} / 총예산 ${formattedBudget}원 / ${hours}시간`;
+      // 하단 이메일 신청란에 조건 연결
+      const styleNames = Array.from(document.querySelectorAll('.style-card-btn.selected .style-card-title')).map(
+        (el) => el.textContent
+      );
+      lastScheduleSummary = `${distName} | ${styleNames.join(', ')}${keyword ? ` (${keyword})` : ''} | ${budgetText}`;
       const attachedBox = document.getElementById('attachedSchedule');
-      attachedBox.textContent = `방금 입력한 조건이 신청에 함께 포함됩니다: ${lastScheduleSummaryKo}`;
+      attachedBox.textContent = currentLang === 'ko'
+        ? `선택한 조건이 신청에 함께 포함됩니다: ${lastScheduleSummary}`
+        : `Attached course preferences: ${lastScheduleSummary}`;
       attachedBox.classList.add('visible');
 
-      if (window.innerWidth <= 960) {
+      if (shouldScroll && window.innerWidth <= 980) {
         resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
+    }
+
+    document.getElementById('courseForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      generateCourse(true);
     });
 
-    // 5. 하단 이메일 등록 (CTA) 처리
+    // 쿠폰 발급 애니메이션 & 코드 복사
+    function issueCoupon() {
+      const ticket = document.getElementById('issuedTicket');
+      ticket.classList.remove('visible');
+      void ticket.offsetWidth; // 리플로우로 스탬프 애니메이션 재실행
+      ticket.classList.add('visible');
+    }
+
+    function copyCouponCode() {
+      const btn = document.getElementById('copyCodeBtn');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentCouponCode).catch(() => {});
+      }
+      const oldText = btn.textContent;
+      btn.textContent = currentLang === 'ko' ? '복사됨!' : 'Copied!';
+      setTimeout(() => {
+        btn.textContent = oldText;
+      }, 1500);
+    }
+
+    // 하단 이메일 등록
+    let lastScheduleSummary = null;
     document.getElementById('emailForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const emailInput = document.getElementById('emailInput');
@@ -1948,21 +3000,22 @@
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!email || !emailRegex.test(email)) {
-        emailError.textContent = '올바른 이메일 주소를 입력해 주세요.';
+        emailError.textContent = currentLang === 'ko'
+          ? '올바른 이메일 주소를 입력해 주세요.'
+          : 'Please enter a valid email address.';
         emailError.style.display = 'block';
         emailInput.focus();
         return;
       }
 
-      const conditionLine = lastScheduleSummaryKo
-        ? `<br />• 함께 등록된 조건: ${lastScheduleSummaryKo}`
-        : `<br />• 위에서 쇼핑 조건을 먼저 입력하시면 해당 일정도 함께 기록됩니다.`;
+      const prefText = lastScheduleSummary
+        ? `<br />• Preferences: ${lastScheduleSummary}`
+        : '';
 
-      ctaSuccess.innerHTML = `
-        <strong>시범 체험 신청이 접수되었습니다.</strong><br />
-        • 등록 이메일: ${email}${conditionLine}<br />
-        <span style="font-size:12px; opacity:0.85;">※ 본 화면은 시범 MVP 프로토타입으로, 실제 서버 연동 시 입력하신 여행 일정 기준 몽골어 추천안이 전달됩니다.</span>
-      `;
+      ctaSuccess.innerHTML = currentLang === 'ko'
+        ? `<strong>코스 신청이 접수되었습니다.</strong><br />• 이메일: ${email}${prefText ? `<br />• 입력 조건: ${lastScheduleSummary}` : ''}<br /><span style="font-size:12px; opacity:0.85;">※ 현재 시범 MVP 화면으로, 실제 운영 연동 시 입력하신 스타일과 지역에 맞춘 서울 쇼핑 코스가 발송됩니다.</span>`
+        : `<strong>Your pilot course request is recorded!</strong><br />• Email: ${email}${prefText}<br /><span style="font-size:12px; opacity:0.85;">* Pilot MVP preview: once connected to backend delivery, our team sends your tailored Seoul store route & available perks.</span>`;
+
       ctaSuccess.classList.add('visible');
       emailInput.value = '';
     });
