@@ -36,6 +36,7 @@
     button, input { font-family: inherit; }
     .container { width: 100%; max-width: var(--container-max); margin: 0 auto; padding: 0 36px; }
 
+    /* 상단 헤더 */
     .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 70; transition: background-color .35s, border-color .35s; border-bottom: 1px solid transparent; }
     .site-header.scrolled { background: rgba(255,255,255,.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom-color: var(--line); }
     .header-inner { max-width: var(--container-max); margin: 0 auto; padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -59,6 +60,7 @@
     .lang-option.active { background: var(--brand-ink); color: #fff; }
     .header-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 0%; background: var(--accent); transition: width .08s linear; }
 
+    /* 1. 첫 화면 로고 인트로 */
     .intro-screen { height: 122vh; background: var(--brand-lavender); position: relative; }
     .intro-sticky { position: sticky; top: 0; height: 100vh; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px 64px; overflow: hidden; }
     .intro-glow { position: absolute; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.72) 0%, rgba(239,237,248,0) 70%); pointer-events: none; transition: transform .25s ease-out; }
@@ -73,12 +75,23 @@
     .intro-hairline { width: 1px; height: 36px; background: var(--line-strong); position: relative; overflow: hidden; }
     .intro-hairline::after { content: ""; position: absolute; top: -100%; left: 0; width: 100%; height: 100%; background: var(--brand-ink); animation: lineDrop 1.8s cubic-bezier(.65,0,.35,1) infinite; }
 
-    section { scroll-margin-top: 72px; position: relative; }
-    .editorial-hero { background: var(--bg-white); padding: 96px 0 112px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .bridge-statement { max-width: 840px; padding-bottom: 44px; margin-bottom: 54px; border-bottom: 1px solid var(--line); }
-    .bridge-line-1 { font-size: clamp(17px, 1.8vw, 22px); font-weight: 500; color: var(--text-sub); line-height: 1.65; word-break: keep-all; margin-bottom: 8px; }
-    .bridge-line-2 { font-size: clamp(20px, 2.2vw, 27px); font-weight: 800; color: var(--brand-ink); letter-spacing: -0.025em; line-height: 1.45; word-break: keep-all; }
+    /* 2. 연보라 풀페이지 브릿지 섹션 (로고 페이지에서 자연스럽게 이어짐 + 역동적 모션) */
+    .bridge-section { min-height: 100vh; background: linear-gradient(180deg, #efedf8 0%, #e9e5f7 60%, #f4f2fc 100%); display: flex; align-items: center; justify-content: center; padding: 100px 36px; position: relative; overflow: hidden; }
+    .bridge-orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px); }
+    .bridge-orb-1 { width: 420px; height: 420px; background: rgba(91, 61, 245, 0.14); top: 12%; left: 8%; animation: orbFloatA 7s ease-in-out infinite alternate; }
+    .bridge-orb-2 { width: 380px; height: 380px; background: rgba(255, 255, 255, 0.78); bottom: 10%; right: 10%; animation: orbFloatB 8.5s ease-in-out infinite alternate; }
 
+    .bridge-inner { max-width: 920px; margin: 0 auto; text-align: center; position: relative; z-index: 2; }
+    .bridge-line-1 { font-size: clamp(20px, 2.3vw, 29px); font-weight: 500; color: var(--text-sub); line-height: 1.65; word-break: keep-all; opacity: 0; transform: translateY(44px); filter: blur(8px); transition: opacity .85s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1), filter .85s ease; }
+    .bridge-divider { width: 72px; height: 2px; background: var(--accent); margin: 30px auto; transform: scaleX(0); transform-origin: center; transition: transform .75s cubic-bezier(.16,1,.3,1) .2s; }
+    .bridge-line-2 { font-size: clamp(28px, 3.6vw, 46px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.38; word-break: keep-all; background: linear-gradient(100deg, #231b2e 0%, #5b3df5 45%, #231b2e 90%); background-size: 220% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0; transform: translateY(48px) scale(0.96); filter: blur(6px); transition: opacity .9s cubic-bezier(.16,1,.3,1) .28s, transform .9s cubic-bezier(.16,1,.3,1) .28s, filter .9s ease .28s; animation: bridgeShimmer 5.5s ease-in-out infinite; }
+    .bridge-inner.is-visible .bridge-line-1 { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .bridge-inner.is-visible .bridge-divider { transform: scaleX(1); }
+    .bridge-inner.is-visible .bridge-line-2 { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+
+    /* 3. 에디토리얼 히어로 */
+    section { scroll-margin-top: 72px; position: relative; }
+    .editorial-hero { background: var(--bg-white); padding: 112px 0 112px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .editorial-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
     .micro-label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
     .hero-display { font-size: clamp(36px, 4.1vw, 56px); font-weight: 800; line-height: 1.18; letter-spacing: -0.035em; color: var(--brand-ink); word-break: keep-all; margin-bottom: 24px; }
@@ -96,10 +109,11 @@
     .btn-editorial-line { color: var(--brand-ink); text-decoration: none; font-size: 14px; font-weight: 700; border-bottom: 1px solid var(--brand-ink); padding-bottom: 3px; }
     .btn-editorial-line:hover { color: var(--accent); border-color: var(--accent); }
 
-    .lookbook-stage { position: relative; height: 420px; display: flex; align-items: center; justify-content: center; perspective: 1200px; }
+    /* 3장 카드 스택 (안내 문구 제거) */
+    .lookbook-stage { position: relative; height: 400px; display: flex; align-items: center; justify-content: center; perspective: 1200px; }
     .lookbook-card { position: absolute; width: 224px; height: 312px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); transition: transform .55s cubic-bezier(.16,1,.3,1), box-shadow .4s, background-color .35s, color .35s; cursor: pointer; user-select: none; }
     .lookbook-card.pos-left { transform: translate(-122px, 12px) rotate(-7deg) scale(.92); z-index: 1; background: var(--brand-lavender); color: var(--brand-ink); box-shadow: 0 12px 28px rgba(35,27,46,.08); }
-    .lookbook-card.pos-center { transform: translate(0, -6px) rotate(0) scale(1.03); z-index: 5; background: var(--brand-ink); color: #fff; box-shadow: 0 28px 54px rgba(35,27,46,.24); }
+    .lookbook-card.pos-center { transform: translate(0, 0) rotate(0) scale(1.04); z-index: 5; background: var(--brand-ink); color: #fff; box-shadow: 0 28px 54px rgba(35,27,46,.24); }
     .lookbook-card.pos-right { transform: translate(122px, 12px) rotate(7deg) scale(.92); z-index: 2; background: #fff; color: var(--brand-ink); box-shadow: 0 16px 34px rgba(35,27,46,.1); }
     .lookbook-card.pos-left:hover { transform: translate(-130px, 2px) rotate(-5deg) scale(.95); }
     .lookbook-card.pos-right:hover { transform: translate(130px, 2px) rotate(5deg) scale(.95); }
@@ -108,8 +122,8 @@
     .lookbook-card svg { stroke: currentColor; }
     .lb-bottom strong { display: block; font-size: 16.5px; font-weight: 800; margin-bottom: 4px; }
     .lb-bottom span { font-size: 12px; opacity: .78; }
-    .lookbook-hint { position: absolute; bottom: 8px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
 
+    /* 4. 다크 상권 쇼케이스 */
     .dark-band { background: var(--brand-ink); color: #fff; padding: 84px 0; overflow: hidden; }
     .marquee-track-wrap { border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); padding: 15px 0; margin-bottom: 48px; overflow: hidden; white-space: nowrap; }
     .marquee-track { display: inline-block; animation: marqueeRun 24s linear infinite; font-size: 13px; font-weight: 700; letter-spacing: .2em; color: rgba(255,255,255,.65); }
@@ -123,6 +137,7 @@
     .tile-name { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .tile-vibe { display: block; font-size: 12px; color: rgba(255,255,255,.66); }
 
+    /* 5. 1px 라인 그리드 */
     .story-grid-section { padding: 96px 0; background: var(--bg-white); border-bottom: 1px solid var(--line); }
     .split-header { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; margin-bottom: 52px; align-items: end; }
     .section-title-lg { font-size: clamp(28px, 3vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.24; color: var(--brand-ink); word-break: keep-all; }
@@ -137,6 +152,7 @@
     .cell-title { font-size: 19px; font-weight: 800; color: var(--brand-ink); margin-bottom: 10px; word-break: keep-all; }
     .cell-desc { font-size: 14.5px; color: var(--text-sub); line-height: 1.65; word-break: keep-all; }
 
+    /* 6. 코스 빌더 */
     .studio-section { padding: 96px 0; background: var(--bg-off); border-bottom: 1px solid var(--line); }
     .studio-grid { display: grid; grid-template-columns: 5fr 6.5fr; gap: 36px; align-items: start; }
     .studio-panel, .result-studio { background: #fff; border: 1px solid var(--line); padding: 32px; }
@@ -163,13 +179,14 @@
     .district-pill:hover { border-color: var(--brand-ink); color: var(--brand-ink); }
     .district-pill.selected { background: var(--brand-ink); border-color: var(--brand-ink); color: #fff; }
 
+    /* 드롭다운 잘림 방지 (넉넉한 max-height + 상단 z-index) */
     .two-col-select { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .custom-select { position: relative; }
+    .custom-select { position: relative; z-index: 45; }
     .select-trigger { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--brand-ink); font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .select-trigger:hover { border-color: var(--brand-ink); }
-    .select-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--brand-ink); box-shadow: 0 18px 36px rgba(35,27,46,.15); z-index: 40; max-height: 240px; overflow-y: auto; }
+    .select-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--brand-ink); box-shadow: 0 18px 36px rgba(35,27,46,.16); z-index: 65; max-height: 360px; overflow-y: auto; }
     .select-menu.open { display: block; animation: fadeDown .18s ease; }
-    .select-option { width: 100%; border: none; background: transparent; padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 500; color: var(--text-sub); cursor: pointer; border-bottom: 1px solid var(--line); }
+    .select-option { width: 100%; border: none; background: transparent; padding: 10px 12px; text-align: left; font-size: 13px; font-weight: 500; color: var(--text-sub); cursor: pointer; border-bottom: 1px solid var(--line); display: block; }
     .select-option:last-child { border-bottom: none; }
     .select-option:hover { background: var(--brand-lavender); color: var(--brand-ink); }
     .select-option.selected { background: var(--brand-ink); color: #fff; font-weight: 700; }
@@ -231,9 +248,10 @@
     .cta-success { display: none; margin-top: 14px; padding: 14px; background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); font-size: 13.5px; line-height: 1.6; }
     .cta-success.visible { display: block; animation: fadeUpSoft .3s ease; }
 
-    footer { padding: 32px 0; background: var(--brand-ink); color: rgba(255,255,255,.72); font-size: 13px; }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .footer-brand { display: inline-flex; align-items: baseline; gap: 2px; color: #fff; font-weight: 500; font-size: 17px; letter-spacing: -.04em; }
+    /* 하단 푸터: Kstylemate 로고만 정중앙 배치 */
+    footer { padding: 36px 0; background: var(--brand-ink); }
+    .footer-inner { display: flex; align-items: center; justify-content: center; }
+    .footer-brand { display: inline-flex; align-items: baseline; gap: 2px; color: #fff; font-weight: 500; font-size: 22px; letter-spacing: -0.045em; line-height: 1; }
 
     .reveal-block { opacity: 0; transform: translateY(28px); transition: opacity .75s cubic-bezier(.16,1,.3,1), transform .75s cubic-bezier(.16,1,.3,1); }
     .reveal-block.is-visible { opacity: 1; transform: translateY(0); }
@@ -242,6 +260,9 @@
     @keyframes fadeUpSoft { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes lineDrop { 0% { top: -100%; } 50% { top: 0%; } 100% { top: 100%; } }
+    @keyframes orbFloatA { from { transform: translate(0, 0) scale(1); } to { transform: translate(32px, 24px) scale(1.1); } }
+    @keyframes orbFloatB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-28px, -22px) scale(1.08); } }
+    @keyframes bridgeShimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
     @keyframes marqueeRun { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
     @keyframes dashMove { to { stroke-dashoffset: -28; } }
     @keyframes pinRadar { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.1); opacity: 0; } }
@@ -251,7 +272,7 @@
       .editorial-grid, .district-showcase-grid, .split-header, .hairline-table, .studio-grid, .pilot-grid { grid-template-columns: 1fr; }
       .header-nav { display: none; }
       .hairline-cell { padding-left: 0; border-right: none; border-bottom: 1px solid var(--line); }
-      .lookbook-stage { height: 370px; }
+      .lookbook-stage { height: 350px; }
       .lookbook-card { width: 196px; height: 274px; }
       .lookbook-card.pos-left { transform: translate(-84px, 12px) rotate(-6deg) scale(.9); }
       .lookbook-card.pos-right { transform: translate(84px, 12px) rotate(6deg) scale(.9); }
@@ -313,7 +334,7 @@
         </div>
 
         <div class="intro-cue-container">
-          <a href="#discover" id="introScrollLink" class="intro-scroll-link">
+          <a href="#bridge" id="introScrollLink" class="intro-scroll-link">
             <span class="intro-scroll-text" data-i18n="introScroll">Get personalized shopping route recommendations</span>
             <span class="intro-hairline" aria-hidden="true"></span>
           </a>
@@ -321,13 +342,19 @@
       </div>
     </section>
 
+    <section id="bridge" class="bridge-section">
+      <div class="bridge-orb bridge-orb-1" aria-hidden="true"></div>
+      <div class="bridge-orb bridge-orb-2" aria-hidden="true"></div>
+
+      <div class="bridge-inner reveal-block">
+        <p class="bridge-line-1" data-i18n="bridge1">Thank you for all your effort navigating between maps, translation apps, and Instagram or TikTok while shopping.</p>
+        <div class="bridge-divider" aria-hidden="true"></div>
+        <p class="bridge-line-2" data-i18n="bridge2">Now, Kstylemate will find it all for you at once.</p>
+      </div>
+    </section>
+
     <section id="discover" class="editorial-hero">
       <div class="container">
-        <div class="bridge-statement reveal-block">
-          <p class="bridge-line-1" data-i18n="bridge1">Thank you for all your effort navigating between maps, translation apps, and Instagram or TikTok while shopping.</p>
-          <p class="bridge-line-2" data-i18n="bridge2">Now, Kstylemate will find it all for you at once.</p>
-        </div>
-
         <div class="editorial-grid reveal-block">
           <div>
             <h1 class="hero-display">
@@ -378,8 +405,6 @@
                 <span data-i18n="lb3Sub">Smart Shopping Perks</span>
               </div>
             </div>
-
-            <span class="lookbook-hint" data-i18n="cardClickHint">Click a card to bring it forward</span>
           </div>
         </div>
       </div>
@@ -575,7 +600,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <div class="footer-brand">
+      <div class="footer-brand" aria-label="Kstylemate">
         <svg class="header-k-svg" viewBox="24 12 86 84" fill="none" aria-hidden="true">
           <path d="M26 24H45V53L77 24H96L55 60C43 69 33 74 26 81V24Z" fill="#FFFFFF" />
           <path d="M26 89C36 77 48 68 62 63L91 96H70L47 73V96H26V89Z" fill="#FFFFFF" />
@@ -583,7 +608,6 @@
         </svg>
         <span>stylemate</span>
       </div>
-      <span data-i18n="footerCopy">Seoul Style & Shopping Route Guide</span>
     </div>
   </footer>
 
@@ -619,7 +643,6 @@
         hs: 'Enter your desired style, and we will recommend stores near you or in your chosen area. Get a shopping route for effortless shopping, and shop smarter with discount coupons.',
         hc: 'Start Route Builder', hlk: 'How it works',
         lb: [['Area Match', 'Nearby or Seoul Areas'], ['Curated Route', 'Style + Budget + Time'], ['Discount Coupon', 'Smart Shopping Perks']],
-        hint: 'Click a card to bring it forward',
         bm: 'EXPLORE BY AREA', bt: 'Pick a Seoul area to jump straight into the route', bs: 'Each area in Seoul has a distinct fashion mood and price range. Click any area to apply it below.',
         sm: 'WHY KSTYLEMATE', sh: 'Instead of hopping between maps and social feeds, get a tailored route at once', sl: 'When shopping on limited time, maps and ad-filled reviews alone make it hard to find stores that match your budget and style. We organize your tastes into a clear walking route at a glance.',
         cs: [['Enter your desired style', 'Freely write the clothes or mood you are looking for, or select from the style options below.'], ['Location consent or area pick', 'Find nearby districts with current location consent, or pick an area you want in Seoul directly.'], ['Map · Duration · Coupon', 'Check recommended stores, visit order, and walking time on the map—and claim a discount coupon.']],
@@ -630,7 +653,7 @@
         ct: 'Route Discount Coupon', csb: 'Issue a coupon pass for smarter shopping on this route.', bc: 'Issue Discount Coupon', tl: 'PILOT DISCOUNT CODE', cp: ['Copy', 'Copied!'],
         mn: 'Preview Notice: Stores, walking times, and coupon passes shown here are sample preview data. Verified details are sent when you submit below.', br: 'Request this real course by email ↓',
         pm: 'TRANSPARENCY', pf: 'Honest verification first', pc: 'Kstylemate is validating this route experience in Seoul. Store sources and verification dates are shown clearly—we never invent reviews or metrics.',
-        om: 'GET YOUR PERSONALIZED COURSE', oc: 'Leave your email and we will send matching store picks, a walking order, and available discount perks. (No login or payment)', ep: 'Enter your email address', cb: 'Get My Seoul Course', fc: 'Kstylemate · Seoul Style & Shopping Route Guide',
+        om: 'GET YOUR PERSONALIZED COURSE', oc: 'Leave your email and we will send matching store picks, a walking order, and available discount perks. (No login or payment)', ep: 'Enter your email address', cb: 'Get My Seoul Course',
         st: { street: ['Street & Casual', 'Hoodies, denim, sneakers'], minimal: ['Minimal & Clean', 'Blazers, slacks, basics'], vintage: ['Vintage & Archive', 'Unique finds, indie'], acc: ['Bags & Accessories', 'Eyewear, bags, jewelry'], outdoor: ['Outdoor & Utility', 'Jackets, activewear'], feminine: ['Soft & Chic', 'Knitwear, dresses'] },
         ds: { seongdong: ['Seongsu Area', 'Flagship & trend'], mapo: ['Hongdae Area', 'Street & vintage'], jung: ['Myeongdong Area', 'SPA & tax-free'], gangnam: ['Garosugil Area', 'Contemporary'], yongsan: ['Hannam Area', 'Designer showrooms'], jongno: ['Ikseon Area', 'Craft & retro'] },
         bd: ['Under $35', '$35 – $110', '$110 – $220', '$220 – $360', '$360 – $730', '$730+'],
@@ -657,7 +680,6 @@
         hs: '원하는 스타일을 입력하면, 당신이 있는 곳 근처 또는 원하는 지역의 매장을 추천해 드립니다. 쇼핑 코스를 받아 편리하게 쇼핑하시고, 쿠폰으로 더욱 똑똑하게 쇼핑하세요.',
         hc: '내 쇼핑 코스 만들기', hlk: '이용 방법 보기',
         lb: [['지역 · 위치 매칭', '내 주변 또는 서울 지역'], ['맞춤 코스 & 시간', '스타일 · 예산 · 도보'], ['할인 쿠폰 발급', '더 똑똑한 쇼핑 혜택']],
-        hint: '카드를 클릭하면 앞으로 나옵니다',
         bm: '서울 주요 패션 지역', bt: '가고 싶은 서울의 지역을 선택해 바로 살펴보세요', bs: '서울의 지역마다 옷 스타일과 가격대 분위기가 다릅니다. 원하는 지역을 누르면 아래 코스 빌더에 바로 반영됩니다.',
         sm: '왜 KSTYLEMATE 인가요', sh: '지도와 SNS를 오가는 대신, 한번에 추천 받는 나만을 위한 쇼핑 코스', sl: '제한된 시간 안에 쇼핑해야 할 때, 무분별한 광고가 섞여있는 후기와 지도만으로는 내 예산과 스타일에 맞는 매장을 찾기 어렵습니다. 입력한 취향을 한눈에 걷는 동선으로 정리해 드립니다.',
         cs: [['원하는 스타일 입력', '찾고 있는 옷이나 무드를 자유롭게 적거나 스타일 옵션에서 선택해주세요.'], ['위치 동의 또는 지역 선택', '현재 위치 동의로 가까운 상권을 찾거나, 서울 내 원하는 지역을 직접 골라 탐색합니다.'], ['지도 · 소요시간 · 쿠폰', '추천 매장과 방문 순서, 예상 도보 시간을 지도에서 확인하고 할인 쿠폰도 발급받으세요.']],
@@ -668,7 +690,7 @@
         ct: '추천 코스 할인 쿠폰 패스', csb: '할인 쿠폰을 발급받아 더욱 똑똑하게 쇼핑해 보세요.', bc: '할인 쿠폰 발급받기', tl: '시범 할인 쿠폰 코드', cp: ['복사', '복사됨!'],
         mn: '시범 안내: 지도 위 매장 후보, 예상 도보 시간, 쿠폰은 체험용 예시 데이터입니다. 실제 확인된 매장과 코스는 하단 신청 시 개별 전달됩니다.', br: '이 조건으로 실제 쇼핑 코스 받아보기 ↓',
         pm: '투명한 정보 기준', pf: '확인된 정보만 정직하게 담습니다', pc: 'Kstylemate는 현재 서울 방문객과 국내 쇼핑객을 대상으로 쇼핑 코스 경험을 검증하고 있습니다. 매장 출처와 확인 시점, 제휴 여부를 투명하게 표기하며 임의의 후기나 수치는 만들지 않습니다.',
-        om: '맞춤 쇼핑 코스 신청', oc: '이메일을 남겨주시면 입력하신 스타일과 시간에 맞춘 서울 매장 추천, 방문 순서, 할인 혜택을 보내드립니다. (로그인·결제 없음)', ep: '쇼핑 코스를 받을 이메일 주소를 입력하세요', cb: '내 서울 쇼핑 코스 받아보기', fc: 'Kstylemate 서울 스타일 & 쇼핑 코스 가이드',
+        om: '맞춤 쇼핑 코스 신청', oc: '이메일을 남겨주시면 입력하신 스타일과 시간에 맞춘 서울 매장 추천, 방문 순서, 할인 혜택을 보내드립니다. (로그인·결제 없음)', ep: '쇼핑 코스를 받을 이메일 주소를 입력하세요', cb: '내 서울 쇼핑 코스 받아보기',
         st: { street: ['스트릿 · 캐주얼', '후드, 데님, 스니커즈'], minimal: ['미니멀 · 단정한 룩', '자켓, 슬랙스, 기본템'], vintage: ['빈티지 · 아카이브', '유니크 아이템, 편집샵'], acc: ['가방 · 액세서리', '아이웨어, 백, 주얼리'], outdoor: ['아웃도어 · 기능성', '바람막이, 경량 패딩'], feminine: ['페미닌 · 시크', '니트, 원피스, 데일리'] },
         ds: { seongdong: ['성수 지역', '플래그십 · 트렌드'], mapo: ['홍대 · 연남 지역', '스트릿 · 빈티지'], jung: ['명동 · 을지로 지역', 'SPA · 면세 · 종합'], gangnam: ['가로수길 · 압구정', '컨템포러리 · 잡화'], yongsan: ['한남 · 이태원 지역', '디자이너 쇼룸'], jongno: ['익선 · 삼청 지역', '공예 · 레트로 골목'] },
         bd: ['5만 원 이하', '5만~15만 원', '15만~30만 원', '30만~50만 원', '50만~100만 원', '100만 원 이상'],
@@ -695,7 +717,6 @@
         hs: '探したいスタイルを入力すると、現在地周辺またはご希望エリアのショップをご提案します。便利なルートと割引クーポンでスマートに買い物を楽しめます。',
         hc: 'マイルートを作る', hlk: '使い方を見る',
         lb: [['エリアマッチング', '現在地・ソウルエリア'], ['最適ルート・時間', 'スタイル・予算・時間'], ['割引クーポン', 'スマートにお買い物']],
-        hint: 'カードをクリックすると前面に出ます',
         bm: 'ソウルのファッションエリア', bt: '気になるソウルのエリアを選んでルートを見る', bs: 'エリアごとに雰囲気や価格帯が異なります。選択すると下のビルダーに反映されます。',
         sm: 'WHY KSTYLEMATE', sh: '地図とSNSを行き来する代わりに、一度で提案される自分だけのコース', sl: '限られた時間での買い物では、広告の多いレビューや地図だけでは予算に合う店を探しにくいもの。入力した好みを歩きやすい動線にまとめます。',
         cs: [['希望のスタイルを入力', '探している服や雰囲気を自由に入力するか、下のオプションから選択してください。'], ['位置情報またはエリア選択', '現在地同意で近くの街を探すか、ソウルの行きたいエリアを直接選びます。'], ['地図・所要時間・クーポン', 'おすすめ店舗と巡回順・徒歩時間を地図で確認し、割引クーポンを発行できます。']],
@@ -706,7 +727,7 @@
         ct: 'ルート割引クーポン', csb: 'クーポンを発行して、よりスマートに買い物しましょう。', bc: '割引クーポンを発行', tl: 'パイロット割引コード', cp: ['コピー', 'コピー済！'],
         mn: 'ご案内：店舗・時間・クーポンは体験用サンプルです。確認済みコースはお申し込み後に個別でお送りします。', br: 'この条件で実際のコースを受け取る ↓',
         pm: '情報基準', pf: '確認済みの情報のみをお届けします', pc: 'Kstylemateは現在ソウルでの買い物ルート体験を検証中です。出典と確認時点を明記し、架空のレビューは掲載しません。',
-        om: '専用コースを受け取る', oc: 'メールをご登録いただくと、ご希望に合う店舗ルート・所要時間・割引特典をお送りします。（登録・決済不要）', ep: 'メールアドレスを入力してください', cb: '専用ソウルコースを受け取る', fc: 'Kstylemate ソウルスタイル＆ルートガイド',
+        om: '専用コースを受け取る', oc: 'メールをご登録いただくと、ご希望に合う店舗ルート・所要時間・割引特典をお送りします。（登録・決済不要）', ep: 'メールアドレスを入力してください', cb: '専用ソウルコースを受け取る',
         st: { street: ['ストリート・カジュアル', 'パーカー、デニム'], minimal: ['ミニマル・きれいめ', 'ジャケット、スラックス'], vintage: ['ヴィンテージ・セレクト', '一点物、インディーズ'], acc: ['バッグ・アクセ', 'アイウェア、バッグ'], outdoor: ['アウトドア・機能性', 'アウター、テック'], feminine: ['フェミニン・シック', 'ニット、ワンピース'] },
         ds: { seongdong: ['聖水エリア', 'フラッグシップ'], mapo: ['弘大・延南エリア', 'ストリート・古着'], jung: ['明洞・乙支路エリア', 'SPA・免税'], gangnam: ['カロスキルエリア', 'コンテンポラリー'], yongsan: ['漢南・梨泰院エリア', 'ショールーム'], jongno: ['益善・三清エリア', 'クラフト・路地'] },
         bd: ['5千円以下', '5千〜1.5万円', '1.5万〜3万円', '3万〜5万円', '5万〜10万円', '10万円以上'],
@@ -733,7 +754,6 @@
         hs: '输入您想要的风格，我们将在您附近或指定区域推荐合适店铺。轻松获取逛街路线，并用优惠券享受更聪明的购物体验。',
         hc: '生成我的购物路线', hlk: '查看使用方式',
         lb: [['区域匹配', '附近或首尔区域'], ['顺路方案', '风格 · 预算 · 时间'], ['折扣优惠券', '更聪明的福利']],
-        hint: '点击任意卡片即可移至最前',
         bm: '按首尔区域探索', bt: '选择你想逛的首尔区域，直达路线预览', bs: '首尔不同区域的穿搭氛围与价位各不相同，点击任意区域即可同步至下方生成器。',
         sm: '为什么选择 KSTYLEMATE', sh: '告别在地图与社交平台间来回切换，一次获得专属您的购物路线', sl: '在有限时间里购物时，充斥广告的评价与地图软件往往难以帮您找到符合预算与风格的店铺。我们将您的品味整理为清晰好走的逛街路线。',
         cs: [['输入想要的风格', '自由填写寻找的服饰或氛围，或从下方风格选项中进行选择。'], ['开启定位或选择区域', '同意定位查找周边商圈，或直接选择首尔内想去的区域。'], ['地图 · 耗时 · 优惠券', '在地图上确认推荐店铺、逛街顺序与步行时间，并领取折扣优惠券。']],
@@ -744,7 +764,7 @@
         ct: '路线折扣优惠券', csb: '领取优惠券，开启更聪明的首尔购物。', bc: '领取折扣优惠券', tl: '试点折扣券码', cp: ['复制', '已复制！'],
         mn: '提示：此处展示的店铺、步行耗时与优惠券为体验示例数据。提交下方申请后，我们将发送核实后的定制路线。', br: '通过邮箱获取真实定制路线 ↓',
         pm: '透明信息标准', pf: '只提供真实核实的信息', pc: 'Kstylemate 目前正在首尔验证购物路线体验。我们将透明标注店铺来源与核实时间，不编造虚假评价或数据。',
-        om: '获取专属首尔路线', oc: '留下邮箱，我们的团队将为您整理符合风格的店铺推荐、步行顺序及折扣优惠。（无需登录与付款）', ep: '请输入接收路线的邮箱地址', cb: '获取我的首尔购物路线', fc: 'Kstylemate · 首尔风格与购物路线指南',
+        om: '获取专属首尔路线', oc: '留下邮箱，我们的团队将为您整理符合风格的店铺推荐、步行顺序及折扣优惠。（无需登录与付款）', ep: '请输入接收路线的邮箱地址', cb: '获取我的首尔购物路线',
         st: { street: ['街头 · 休闲', '卫衣、牛仔、运动鞋'], minimal: ['极简 · 利落', '西装、西裤'], vintage: ['复古 · 买手店', '孤品、独立设计'], acc: ['包袋 · 配饰', '墨镜、手袋、银饰'], outdoor: ['户外 · 机能风', '冲锋衣、轻羽绒'], feminine: ['温柔 · 轻熟', '针织、连衣裙'] },
         ds: { seongdong: ['圣水区域', '旗舰店 · 潮流'], mapo: ['弘大 · 延南', '街头 · 复古'], jung: ['明洞 · 乙支路', 'SPA · 免税'], gangnam: ['林荫路 · 狎鸥亭', '当代设计'], yongsan: ['汉南 · 梨泰院', '设计师展厅'], jongno: ['益善 · 三清', '手作 · 小巷'] },
         bd: ['250元以下', '250–800元', '800–1,600元', '1,600–2,700元', '2,700–5,300元', '5,300元以上'],
@@ -771,7 +791,6 @@
         hs: '輸入您想要的風格，我們將推薦您附近或指定區域的精選店家。接收專屬逛街路線輕鬆購物，並搭配折扣優惠券聰明消費。',
         hc: '建立我的購物路線', hlk: '查看使用方式',
         lb: [['區域配對', '附近或首爾區域'], ['順路方案', '風格 · 預算 · 時間'], ['折扣優惠券', '更聰明購物福利']],
-        hint: '點擊任一卡片即可移至最前',
         bm: '探索首爾潮流區域', bt: '選擇你想逛的首爾區域，立即預覽路線', bs: '首爾每個區域都有獨特的穿搭風格與價位帶，點選即可套用至下方生成器。',
         sm: '為什麼選擇 KSTYLEMATE', sh: '不再於地圖與社群間反覆搜尋，一次獲得專屬於你的購物路線', sl: '在有限時間內購物時，只看地圖和充斥廣告的評價，很難找到符合預算與風格的店家。我們將您的喜好整理成一目了然的步行路線。',
         cs: [['輸入想要的風格', '自由填寫尋找的服飾或氛圍，或從下方風格選項中進行選擇。'], ['定位同意或區域選擇', '同意定位尋找附近商圈，或直接挑選想去的首爾區域探索。'], ['地圖 · 時間 · 優惠券', '在地圖確認推薦店家、逛街順序與步行時間，並領取折扣優惠券。']],
@@ -782,7 +801,7 @@
         ct: '路線折扣優惠券', csb: '領取優惠券，讓你的購物更聰明划算。', bc: '領取折扣優惠券', tl: '試點折扣券碼', cp: ['複製', '已複製！'],
         mn: '提示：此處顯示的店鋪、步行時間與優惠券為體驗示例資料。提交下方申請後將寄送核實路線。', br: '透過 Email 取得真實客製路線 ↓',
         pm: '透明資訊標準', pf: '只提供真實核實的資訊', pc: 'Kstylemate 目前正在首爾驗證購物路線體驗。我們會清楚標示店鋪來源與確認時間，絕不編造假評價或數據。',
-        om: '取得專屬首爾路線', oc: '留下 Email，我們將為您的旅程準備符合風格的推薦店鋪、步行順序與折扣優惠。（免登入與付款）', ep: '請輸入接收路線的 Email 地址', cb: '取得我的首爾購物路線', fc: 'Kstylemate · 首爾風格與購物路線指南',
+        om: '取得專屬首爾路線', oc: '留下 Email，我們將為您的旅程準備符合風格的推薦店鋪、步行順序與折扣優惠。（免登入與付款）', ep: '請輸入接收路線的 Email 地址', cb: '取得我的首爾購物路線',
         st: { street: ['街頭 · 休閒', '帽T、丹寧、球鞋'], minimal: ['極簡 · 俐落', '西裝、西褲'], vintage: ['復古 · 選物店', '孤品、獨立設計'], acc: ['包款 · 飾品', '墨鏡、手袋、銀飾'], outdoor: ['戶外 · 機能風', '防風外套、羽絨'], feminine: ['溫柔 · 知性', '針織、洋裝'] },
         ds: { seongdong: ['聖水區域', '旗艦店 · 潮流'], mapo: ['弘大 · 延南', '街頭 · 復古'], jung: ['明洞 · 乙支路', 'SPA · 免稅'], gangnam: ['林蔭道 · 狎鷗亭', '當代設計'], yongsan: ['漢南 · 梨泰院', '設計師展間'], jongno: ['益善 · 三清', '手作 · 巷弄'] },
         bd: ['NT$1,100以下', 'NT$1,100–3,500', 'NT$3,500–7,000', 'NT$7,000–11,500', 'NT$11,500–23,000', 'NT$23,000以上'],
@@ -809,7 +828,6 @@
         hs: '輸入你想要嘅風格，我哋會推薦你附近或者心儀區域嘅店舖。拎到行街路線輕鬆買衫，再用埋優惠券精明消費。',
         hc: '整我嘅行街路線', hlk: '睇下點樣用',
         lb: [['區域配對', '附近或首爾區域'], ['順路方案', '風格 · 預算 · 時間'], ['折扣優惠券', '精明購物著數']],
-        hint: '撳任何一張卡就會推去最前面',
         bm: '探索首爾潮流區域', bt: '揀你想行嘅首爾區域，即刻預覽路線', bs: '首爾每個區域都有唔同嘅風格同價位，撳一下就會同步到下面生成器。',
         sm: '點解揀 KSTYLEMATE', sh: '唔使喺地圖同社交平台之間搵到頭暈，一次拎到專屬你嘅路線', sl: '喺有限時間行街時，齋睇地圖同夾雜廣告嘅評價好難搵到啱預算同風格嘅舖頭。我哋幫你將品味整理成清晰行街路線。',
         cs: [['輸入想要嘅風格', '自由寫低想搵嘅衫款或者感覺，亦可以喺下面風格選項度揀。'], ['同意定位或揀選區域', '同意定位搵最近商圈，或者直接揀你想去嘅首爾區域。'], ['地圖 · 時間 · 優惠券', '喺地圖睇清推薦店舖、行街次序同預計步行時間，仲可以拎埋折扣優惠券。']],
@@ -820,7 +838,7 @@
         ct: '路線折扣優惠券', csb: '拎取優惠券，令你行街買得更精明。', bc: '拎取折扣優惠券', tl: '試點折扣券碼', cp: ['複製', '已複製！'],
         mn: '提示：呢度顯示嘅舖頭、步行時間同優惠券屬於體驗示範資料。提交下面申請後會寄返核實路線畀你。', br: '透過 Email 拎真實度身路線 ↓',
         pm: '透明資料標準', pf: '只提供真實核實資料', pc: 'Kstylemate 依家正喺首爾測試行街路線體驗。我哋會清楚列明資料來源同確認時間，唔會作假評價或者假數據。',
-        om: '拎取專屬首爾路線', oc: '留低 Email，我哋會按你嘅風格準備首爾店舖推薦、行街順序同折扣優惠。（免登入免收費）', ep: '請輸入收路線嘅 Email 地址', cb: '拎我嘅首爾購物路線', fc: 'Kstylemate · 首爾風格及購物路線指南',
+        om: '拎取專屬首爾路線', oc: '留低 Email，我哋會按你嘅風格準備首爾店舖推薦、行街順序同折扣優惠。（免登入免收費）', ep: '請輸入收路線嘅 Email 地址', cb: '拎我嘅首爾購物路線',
         st: { street: ['街頭 · 休閒', '衛衣、牛仔、波鞋'], minimal: ['極簡 · 俐落', '西裝褸、西褲'], vintage: ['復古 · 買手店', '孤品、獨立設計'], acc: ['袋款 · 飾物', '太陽眼鏡、手袋'], outdoor: ['戶外 · 機能風', '風褸、輕羽絨'], feminine: ['溫柔 · 知性', '針織、連身裙'] },
         ds: { seongdong: ['聖水區域', '旗艦店 · 潮流'], mapo: ['弘大 · 延南', '街頭 · 復古'], jung: ['明洞 · 乙支路', 'SPA · 免稅'], gangnam: ['林蔭道 · 狎鷗亭', '當代設計'], yongsan: ['漢南 · 梨泰院', 'Showroom'], jongno: ['益善 · 三清', '手作 · 小巷'] },
         bd: ['HK$280以下', 'HK$280–850', 'HK$850–1,700', 'HK$1,700–2,800', 'HK$2,800–5,600', 'HK$5,600以上'],
@@ -847,7 +865,6 @@
         hs: 'Хүссэн загвараа оруулбал таны ойролцоох эсвэл сонгосон бүсийн дэлгүүрүүдийг санал болгоно. Бэлэн маршрутаар тухтай дэлгүүр хэсэж, купоноор хэмнэлттэй худалдан авалт хийгээрэй.',
         hc: 'Маршрутаа үүсгэх', hlk: 'Хэрхэн ажилладаг вэ',
         lb: [['Байршил тааруулах', 'Ойр эсвэл Сөүлийн бүс'], ['Маршрут ба Хугацаа', 'Загвар · Төсөв · Цаг'], ['Хөнгөлөлтийн купон', 'Ухаалаг хэмнэлт']],
-        hint: 'Карт дээр дарвал урагш гарна',
         bm: 'СӨҮЛИЙН ЗАГВАРЫН БҮСҮҮД', bt: 'Зочлохыг хүссэн Сөүлийн бүсээ сонгон маршрутаа хараарай', bs: 'Сөүлийн бүс бүр өөр загвар, үнийн түвшинтэй. Сонгосон бүс доорх хэсэгт шууд орно.',
         sm: 'ЯАГААД KSTYLEMATE ВЭ', sh: 'Газрын зураг, SNS хэсүүчлэхийн оронд нэг дор санал болгох зөвхөн танд зориулсан маршрут', sl: 'Хязгаарлагдмал хугацаанд дэлгүүр хэсэхэд сурталчилгаа ихтэй сэтгэгдэл, газрын зургаар төсөв загвараа олоход хэцүү. Таны сонголтыг ойлгомжтой чиглэл болгоно.',
         cs: [['Хүссэн загвараа оруулах', 'Хайж буй хувцсаа чөлөөтэй бичих эсвэл доорх загваруудаас сонгоно уу.'], ['Байршил эсвэл бүс сонгох', 'Одоогийн байршлаа зөвшөөрөх эсвэл Сөүлийн хүссэн бүсээ сонгоно уу.'], ['Зураг · Хугацаа · Купон', 'Дэлгүүрүүдийн дараалал, алхах хугацааг харж хөнгөлөлтийн купон аваарай.']],
@@ -858,7 +875,7 @@
         ct: 'Маршрутын хөнгөлөлтийн купон', csb: 'Купон авч илүү ухаалаг худалдан авалт хийгээрэй.', bc: 'Хөнгөлөлтийн купон авах', tl: 'ХӨНГӨЛӨЛТИЙН КОД', cp: ['Хуулах', 'Хууллаа!'],
         mn: 'Анхааруулга: Энд харагдах дэлгүүр, хугацаа, купон нь туршилтын жишээ өгөгдөл юм. Доор бүртгүүлбэл бодит маршрут илгээнэ.', br: 'Бодит маршрутыг имэйлээр авах ↓',
         pm: 'ИЛ ТОД МЭДЭЭЛЭЛ', pf: 'Зөвхөн баталгаажсан мэдээлэл', pc: 'Kstylemate одоогоор Сөүлийн худалдааны маршрутыг туршиж байна. Мэдээллийн эх сурвалж, шалгасан огноог ил тод харуулна.',
-        om: 'ӨӨРИЙН МАРШРУТАА АВАХ', oc: 'Имэйлээ үлдээвэл таны загвар, цагт тохирсон дэлгүүрүүдийн дараалал болон хөнгөлөлтийг илгээнэ. (Нэвтрэлт, төлбөргүй)', ep: 'Имэйл хаягаа оруулна уу', cb: 'Сөүл маршрутаа авах', fc: 'Kstylemate Сөүл загвар ба маршрутын хөтөч',
+        om: 'ӨӨРИЙН МАРШРУТАА АВАХ', oc: 'Имэйлээ үлдээвэл таны загвар, цагт тохирсон дэлгүүрүүдийн дараалал болон хөнгөлөлтийг илгээнэ. (Нэвтрэлт, төлбөргүй)', ep: 'Имэйл хаягаа оруулна уу', cb: 'Сөүл маршрутаа авах',
         st: { street: ['Стрийт · Энгийн', 'Цамц, жийнс, пүүз'], minimal: ['Минимал · Цэвэр', 'Пиджак, өмд'], vintage: ['Винтаж · Селект', 'Онцгой хувцас'], acc: ['Цүнх · Аксессуар', 'Шил, цүнх, бөгж'], outdoor: ['Аутдоор · Функц', 'Салхины хүрэм'], feminine: ['Зөөлөн · Дэгжин', 'Нэхмэл, даашинз'] },
         ds: { seongdong: ['Сонгсу бүс', 'Флагшип · Тренд'], mapo: ['Хунгдэ · Ённам', 'Стрийт · Винтаж'], jung: ['Мёндун · Ылжиру', 'SPA · Татваргүй'], gangnam: ['Гаросүгил · Апгүжон', 'Орчин үеийн'], yongsan: ['Ханнам · Итэвон', 'Дизайнер шоурум'], jongno: ['Игсон · Самчон', 'Гар урлал · Ретро'] },
         bd: ['120,000₮ хүртэл', '120,000–350,000₮', '350,000–700,000₮', '700,000–1.2 сая₮', '1.2–2.4 сая₮', '2.4 сая₮+'],
@@ -885,7 +902,6 @@
         hs: 'Введите желаемый стиль — мы порекомендуем магазины рядом с вами или в выбранном районе. Получите удобный маршрут и используйте купоны для выгодного шопинга.',
         hc: 'Создать маршрут', hlk: 'Как это работает',
         lb: [['Подбор локации', 'Рядом или Сеул'], ['Маршрут и время', 'Стиль · Бюджет · Время'], ['Скидочный купон', 'Выгодный шопинг']],
-        hint: 'Нажмите на карточку, чтобы выдвинуть ее вперед',
         bm: 'РАЙОНЫ СЕУЛА', bt: 'Выберите район Сеула для быстрого старта', bs: 'В каждом районе своя мода и ценовой уровень. Нажмите на район, чтобы передать его в конструктор.',
         sm: 'ПОЧЕМУ KSTYLEMATE', sh: 'Вместо поиска по картам и соцсетям — персональный маршрут за один раз', sl: 'Когда время на шопинг ограничено, карты и отзывы с рекламой не позволяют легко найти магазины под ваш бюджет и стиль. Мы превращаем ваш вкус в понятный маршрут.',
         cs: [['Укажите желаемый стиль', 'Свободно напишите, что ищете, или выберите из готовых вариантов ниже.'], ['Геолокация или выбор района', 'Найдите ближайшие магазины по GPS или выберите район в Сеуле вручную.'], ['Карта · Время · Купон', 'Проверьте порядок магазинов, время пешком и получите купон на скидку.']],
@@ -896,7 +912,7 @@
         ct: 'Купон на скидку по маршруту', csb: 'Выпустите купон для более выгодного шопинга.', bc: 'Получить купон', tl: 'ПРОМОКОД ПИЛОТА', cp: ['Копировать', 'Скопировано!'],
         mn: 'Примечание: магазины, время прогулки и купон показаны как пример. Проверенный маршрут вышлем по заявке ниже.', br: 'Запросить реальный маршрут на почту ↓',
         pm: 'ЧЕСТНАЯ ПРОВЕРКА', pf: 'Только проверенные данные', pc: 'Kstylemate тестирует маршруты в Сеуле. Источники и дата проверки открыты; мы не публикуем вымышленные отзывы.',
-        om: 'ПЕРСОНАЛЬНЫЙ МАРШРУТ', oc: 'Оставьте email — команда подберет магазины по вашему стилю, маршрут и доступные скидки. (Без входа и оплаты)', ep: 'Введите ваш email', cb: 'Получить маршрут в Сеуле', fc: 'Kstylemate · Гид по стилю и маршрутам в Сеуле',
+        om: 'ПЕРСОНАЛЬНЫЙ МАРШРУТ', oc: 'Оставьте email — команда подберет магазины по вашему стилю, маршрут и доступные скидки. (Без входа и оплаты)', ep: 'Введите ваш email', cb: 'Получить маршрут в Сеуле',
         st: { street: ['Стрит и кэжуал', 'Худи, деним, кроссовки'], minimal: ['Минимал и офис', 'Пиджаки, брюки'], vintage: ['Винтаж и селект', 'Уникальные вещи'], acc: ['Сумки и аксессуары', 'Очки, сумки, украшения'], outdoor: ['Аутдор и техно', 'Куртки, практичность'], feminine: ['Нежный и шик', 'Трикотаж, платья'] },
         ds: { seongdong: ['Сонсу', 'Флагманы и тренды'], mapo: ['Хондэ · Ённам', 'Стрит и винтаж'], jung: ['Мёндон · Ыльчиро', 'SPA и такс-фри'], gangnam: ['Каросугиль', 'Контемпорари'], yongsan: ['Ханнам · Итэвон', 'Шоурумы'], jongno: ['Иксон · Самчон', 'Ремесла и ретро'] },
         bd: ['До 3 500 ₽', '3 500–10 000 ₽', '10 000–20 000 ₽', '20 000–35 000 ₽', '35 000–70 000 ₽', 'От 70 000 ₽'],
@@ -923,7 +939,6 @@
         hs: 'Nhập phong cách bạn muốn, chúng tôi sẽ gợi ý cửa hàng gần bạn hoặc tại khu vực bạn chọn. Nhận lộ trình tiện lợi và dùng coupon để mua sắm thông minh hơn.',
         hc: 'Tạo lộ trình ngay', hlk: 'Cách hoạt động',
         lb: [['Khớp khu vực', 'Gần bạn hoặc Seoul'], ['Lộ trình & Thời gian', 'Phong cách · Ngân sách'], ['Coupon giảm giá', 'Mua sắm thông minh']],
-        hint: 'Nhấn vào thẻ để đưa lên phía trước',
         bm: 'KHÁM PHÁ THEO KHU VỰC', bt: 'Chọn một khu vực ở Seoul để bắt đầu lộ trình', bs: 'Mỗi khu phố ở Seoul mang màu sắc thời trang riêng. Nhấn chọn để đưa vào công cụ bên dưới.',
         sm: 'VÌ SAO CHỌN KSTYLEMATE', sh: 'Thay vì loay hoay giữa bản đồ và mạng xã hội, nhận ngay lộ trình dành riêng cho bạn', sl: 'Khi thời gian có hạn, xem bản đồ và đánh giá lẫn quảng cáo rất khó tìm cửa hàng hợp túi tiền. Chúng tôi sắp xếp thành một lộ trình rõ ràng.',
         cs: [['Nhập phong cách mong muốn', 'Tự do viết món đồ bạn tìm, hoặc chọn từ các gợi ý bên dưới.'], ['Vị trí hoặc chọn khu vực', 'Tìm khu vực gần bạn bằng GPS hoặc chọn khu phố bạn muốn ở Seoul.'], ['Bản đồ · Thời gian · Coupon', 'Xem cửa hàng gợi ý, thứ tự đi bộ trên bản đồ và nhận coupon giảm giá.']],
@@ -934,7 +949,7 @@
         ct: 'Coupon giảm giá theo tuyến', csb: 'Nhận coupon giảm giá để mua sắm thông minh hơn.', bc: 'Nhận coupon giảm giá', tl: 'MÃ GIẢM GIÁ THỬ NGHIỆM', cp: ['Sao chép', 'Đã chép!'],
         mn: 'Lưu ý: Cửa hàng, thời gian và coupon là dữ liệu mẫu. Lộ trình xác thực sẽ gửi qua email bên dưới.', br: 'Nhận lộ trình thực tế qua email ↓',
         pm: 'MINH BẠCH THÔNG TIN', pf: 'Thông tin xác thực lên hàng đầu', pc: 'Kstylemate đang thử nghiệm lộ trình mua sắm tại Seoul. Nguồn cửa hàng hiển thị rõ ràng, không tạo đánh giá giả.',
-        om: 'NHẬN LỘ TRÌNH RIÊNG', oc: 'Để lại email để đội ngũ gửi gợi ý cửa hàng phù hợp, thứ tự di chuyển và ưu đãi giảm giá. (Không cần đăng nhập)', ep: 'Nhập địa chỉ email của bạn', cb: 'Nhận lộ trình mua sắm Seoul', fc: 'Kstylemate · Hướng dẫn phong cách & lộ trình Seoul',
+        om: 'NHẬN LỘ TRÌNH RIÊNG', oc: 'Để lại email để đội ngũ gửi gợi ý cửa hàng phù hợp, thứ tự di chuyển và ưu đãi giảm giá. (Không cần đăng nhập)', ep: 'Nhập địa chỉ email của bạn', cb: 'Nhận lộ trình mua sắm Seoul',
         st: { street: ['Street & Casual', 'Hoodie, denim, sneaker'], minimal: ['Minimal & Thanh lịch', 'Blazer, quần âu'], vintage: ['Vintage & Select', 'Đồ độc bản, indie'], acc: ['Túi & Phụ kiện', 'Kính mắt, túi'], outdoor: ['Outdoor & Tiện ích', 'Áo gió, áo phao'], feminine: ['Nhẹ nhàng & Sang', 'Áo len, váy'] },
         ds: { seongdong: ['Khu Seongsu', 'Flagship & xu hướng'], mapo: ['Khu Hongdae', 'Street & vintage'], jung: ['Khu Myeongdong', 'SPA & miễn thuế'], gangnam: ['Khu Garosugil', 'Đương đại'], yongsan: ['Khu Hannam', 'Showroom'], jongno: ['Khu Ikseon', 'Thủ công & retro'] },
         bd: ['Dưới 900 nghìn ₫', '900 nghìn – 2,7 triệu ₫', '2,7 – 5,5 triệu ₫', '5,5 – 9 triệu ₫', '9 – 18 triệu ₫', 'Trên 18 triệu ₫'],
@@ -961,7 +976,6 @@
         hs: 'เพียงพิมพ์สไตล์ที่ต้องการ เราจะแนะนำร้านใกล้คุณหรือในย่านที่เลือก รับเส้นทางช้อปที่สะดวกพร้อมคูปองส่วนลดเพื่อให้ช้อปได้อย่างคุ้มค่า',
         hc: 'สร้างเส้นทางของฉัน', hlk: 'วิธีใช้งาน',
         lb: [['จับคู่พื้นที่', 'ใกล้คุณหรือย่านโซล'], ['เส้นทางและเวลา', 'สไตล์ · งบ · เวลา'], ['คูปองส่วนลด', 'ช้อปคุ้มค่า']],
-        hint: 'คลิกที่การ์ดเพื่อนำขึ้นมาด้านหน้า',
         bm: 'สำรวจตามย่านในโซล', bt: 'เลือกย่านในโซลแล้วดูเส้นทางได้ทันที', bs: 'แต่ละย่านในโซลมีบรรยากาศแฟชั่นและระดับราคาต่างกัน คลิกเลือกเพื่อส่งไปยังเครื่องมือด้านล่าง',
         sm: 'ทำไมต้อง KSTYLEMATE', sh: 'แทนที่จะสลับแผนที่และโซเชียล รับเส้นทางส่วนตัวที่ใช่ในครั้งเดียว', sl: 'เมื่อมีเวลาช้อปปิ้งจำกัด แค่แผนที่และรีวิวที่มีโฆษณาปนอยู่ไม่ช่วยให้เจอร้านที่ตรงงบและสไตล์ เราจัดความชอบของคุณเป็นเส้นทางเดินที่เข้าใจง่าย',
         cs: [['พิมพ์สไตล์ที่ต้องการ', 'เขียนเสื้อผ้าหรือสไตล์ที่มองหาได้อย่างอิสระ หรือเลือกจากตัวเลือกด้านล่าง'], ['แชร์ตำแหน่งหรือเลือกย่าน', 'ใช้ตำแหน่งปัจจุบันเพื่อหาย่านใกล้เคียง หรือเลือกย่านในโซลโดยตรง'], ['แผนที่ · เวลา · คูปอง', 'ดูร้านแนะนำ ลำดับการแวะ เวลาเดินบนแผนที่ และกดรับคูปองส่วนลด']],
@@ -972,7 +986,7 @@
         ct: 'คูปองส่วนลดสำหรับเส้นทางนี้', csb: 'รับคูปองส่วนลดเพื่อช้อปอย่างคุ้มค่ากว่าเดิม', bc: 'รับคูปองส่วนลด', tl: 'โค้ดส่วนลดช่วงทดลอง', cp: ['คัดลอก', 'คัดลอกแล้ว!'],
         mn: 'หมายเหตุ: ร้าน เวลาเดิน และคูปองเป็นข้อมูลตัวอย่าง ข้อมูลที่ตรวจสอบแล้วจะส่งให้เมื่อลงทะเบียนด้านล่าง', br: 'ขอรับเส้นทางจริงทางอีเมล ↓',
         pm: 'มาตรฐานข้อมูลโปร่งใส', pf: 'ข้อมูลจริงที่ตรวจสอบได้ก่อนเสมอ', pc: 'Kstylemate กำลังทดสอบเส้นทางช้อปในโซล เราจะแสดงแหล่งที่มาอย่างโปร่งใส โดยไม่สร้างรีวิวปลอม',
-        om: 'รับเส้นทางเฉพาะคุณ', oc: 'ฝากอีเมลไว้ ทีมงานจะจัดร้านที่ตรงสไตล์ ลำดับการเดิน และสิทธิพิเศษส่วนลดสำหรับคุณ (ไม่ต้องล็อกอิน)', ep: 'กรอกอีเมลของคุณ', cb: 'รับเส้นทางช้อปปิ้งโซลของฉัน', fc: 'Kstylemate · คู่มือสไตล์และเส้นทางช้อปปิ้งโซล',
+        om: 'รับเส้นทางเฉพาะคุณ', oc: 'ฝากอีเมลไว้ ทีมงานจะจัดร้านที่ตรงสไตล์ ลำดับการเดิน และสิทธิพิเศษส่วนลดสำหรับคุณ (ไม่ต้องล็อกอิน)', ep: 'กรอกอีเมลของคุณ', cb: 'รับเส้นทางช้อปปิ้งโซลของฉัน',
         st: { street: ['สตรีท · แคชชวล', 'ฮู้ดดี้, ยีนส์, สนีกเกอร์'], minimal: ['มินิมอล · เรียบหรู', 'เบลเซอร์, สแล็ค'], vintage: ['วินเทจ · ซีเล็คท์', 'ของหายาก, อินดี้'], acc: ['กระเป๋า · แอคเซสเซอรี่', 'แว่นตา, กระเป๋า'], outdoor: ['เอาท์ดอร์ · ฟังก์ชัน', 'แจ็คเก็ตกันลม'], feminine: ['ซอฟต์ · ชิค', 'ไหมพรม, เดรส'] },
         ds: { seongdong: ['ย่านซองซู', 'แฟล็กชิป · เทรนด์'], mapo: ['ย่านฮงแด', 'สตรีท · วินเทจ'], jung: ['ย่านเมียงดง', 'SPA · ปลอดภาษี'], gangnam: ['ย่านคาโรซูกิล', 'คอนเทมโพรารี'], yongsan: ['ย่านฮันนัม', 'โชว์รูม'], jongno: ['ย่านอิกซอน', 'คราฟต์ · เรโทร'] },
         bd: ['ไม่เกิน 1,300 บาท', '1,300–3,800 บาท', '3,800–7,500 บาท', '7,500–12,500 บาท', '12,500–25,000 บาท', '25,000 บาทขึ้นไป'],
@@ -999,7 +1013,6 @@
         hs: 'Ilagay ang gusto mong style, at irerekomenda namin ang mga tindahan malapit sa iyo o sa napiling lugar. Mamili nang wais gamit ang discount coupons.',
         hc: 'Gawin ang Aking Ruta', hlk: 'Paano ito gumagana',
         lb: [['Tamang Lugar', 'Malapit o Seoul'], ['Ruta at Oras', 'Style · Budget · Oras'], ['Discount Coupon', 'Wais na Pamimili']],
-        hint: 'I-click ang card upang dalhin sa harap',
         bm: 'TUKLASIN ANG SEOUL', bt: 'Pumili ng lugar sa Seoul para makita ang ruta', bs: 'May kanya-kanyang fashion mood ang bawat lugar. Pindutin upang ilagay sa builder.',
         sm: 'BAKIT KSTYLEMATE', sh: 'Sa halip na maghanap sa mapa at social media, kumuha ng sariling ruta agad', sl: 'Kapag limitado ang oras, mahirap humanap ng tugmang tindahan gamit lang ang mapa at mga review na puno ng ads. Inaayos namin ito sa malinaw na ruta.',
         cs: [['Ilagay ang gusto mong style', 'Isulat ang hinahanap mong damit o mood, o pumili sa style options sa ibaba.'], ['Lokasyon o pagpili ng lugar', 'Gamitin ang lokasyon para sa malapit na lugar o pumili ng lugar sa Seoul.'], ['Mapa · Oras · Kupon', 'Tingnan ang tindahan, oras ng lakad, at kumuha ng discount coupon.']],
@@ -1010,7 +1023,7 @@
         ct: 'Route Discount Coupon', csb: 'Kumuha ng discount coupon para mas wais mamili.', bc: 'Kunin ang Discount Coupon', tl: 'PILOT DISCOUNT CODE', cp: ['Kopyahin', 'Nakopya!'],
         mn: 'Paalala: Sample preview data lang ang mga tindahan, oras, at kupon dito. Ipapadala ang verified route kapag nag-request sa ibaba.', br: 'Hilingin ang totoong ruta sa email ↓',
         pm: 'TAPAT NA IMPORMASYON', pf: 'Totoong beripikasyon muna', pc: 'Sinusubukan ng Kstylemate ang rutang ito sa Seoul. Ipapakita nang malinaw ang pinagmulan at walang pekeng review.',
-        om: 'KUNIN ANG SARILING RUTA', oc: 'Ilagay ang iyong email at magpapadala ang team ng mga tugmang tindahan, ruta, at discount perks. (Walang login o bayad)', ep: 'Ilagay ang iyong email address', cb: 'Kunin ang Aking Seoul Course', fc: 'Kstylemate · Seoul Style & Shopping Route Guide',
+        om: 'KUNIN ANG SARILING RUTA', oc: 'Ilagay ang iyong email at magpapadala ang team ng mga tugmang tindahan, ruta, at discount perks. (Walang login o bayad)', ep: 'Ilagay ang iyong email address', cb: 'Kunin ang Aking Seoul Course',
         st: { street: ['Street & Casual', 'Hoodies, denim, sneakers'], minimal: ['Minimal & Clean', 'Blazers, slacks'], vintage: ['Vintage & Archive', 'Unique finds, indie'], acc: ['Bags & Accessories', 'Eyewear, bags, alahas'], outdoor: ['Outdoor & Utility', 'Jackets, pang-lamig'], feminine: ['Soft & Chic', 'Knitwear, dresses'] },
         ds: { seongdong: ['Seongsu Area', 'Flagship & uso'], mapo: ['Hongdae Area', 'Street & vintage'], jung: ['Myeongdong Area', 'SPA & tax-free'], gangnam: ['Garosugil Area', 'Contemporary'], yongsan: ['Hannam Area', 'Showrooms'], jongno: ['Ikseon Area', 'Craft & retro'] },
         bd: ['₱2,100 pababa', '₱2,100–₱6,200', '₱6,200–₱12,500', '₱12,500–₱21,000', '₱21,000–₱42,000', '₱42,000 pataas'],
@@ -1037,7 +1050,6 @@
         hs: 'Masukkan gaya yang diinginkan, kami rekomendasikan toko di dekatmu atau area pilihan. Dapatkan rute praktis dan kupon diskon untuk belanja lebih cerdas.',
         hc: 'Buat Rute Saya', hlk: 'Cara kerja',
         lb: [['Cocokkan Area', 'Dekat atau Seoul'], ['Rute & Waktu', 'Gaya · Budget · Waktu'], ['Kupon Diskon', 'Belanja Lebih Cerdas']],
-        hint: 'Klik kartu untuk membawanya ke depan',
         bm: 'JELAJAHI AREA SEOUL', bt: 'Pilih area Seoul untuk langsung melihat rute', bs: 'Setiap kawasan di Seoul punya suasana gaya dan rentang harga berbeda. Klik untuk menerapkannya di bawah.',
         sm: 'MENGAPA KSTYLEMATE', sh: 'Daripada bolak-balik peta dan media sosial, dapatkan rute pribadimu sekaligus', sl: 'Saat waktu belanja terbatas, peta dan ulasan penuh iklan sulit membantumu menemukan toko sesuai budget. Kami merangkum seleramu menjadi satu rute jelas.',
         cs: [['Masukkan gaya yang diinginkan', 'Tulis pakaian atau suasana yang dicari, atau pilih dari opsi di bawah.'], ['Izin lokasi atau pilih area', 'Temukan kawasan terdekat lewat GPS atau pilih langsung area di Seoul.'], ['Peta · Durasi · Kupon', 'Lihat rekomendasi toko, urutan jalan kaki di peta, dan terbitkan kupon diskon.']],
@@ -1048,7 +1060,7 @@
         ct: 'Kupon Diskon Rute', csb: 'Terbitkan kupon diskon agar belanja makin cerdas.', bc: 'Terbitkan Kupon Diskon', tl: 'KODE DISKON PILOT', cp: ['Salin', 'Disalin!'],
         mn: 'Catatan: Toko, waktu tempuh, dan kupon adalah data contoh. Rute terverifikasi dikirim via email di bawah.', br: 'Minta rute asli lewat email ↓',
         pm: 'TRANSPARANSI', pf: 'Informasi terverifikasi terlebih dahulu', pc: 'Kstylemate menguji pengalaman rute belanja di Seoul. Sumber toko ditampilkan jelas tanpa ulasan palsu.',
-        om: 'DAPATKAN RUTE PRIBADI', oc: 'Tinggalkan email untuk menerima rekomendasi toko, urutan jalan kaki, dan promo diskon. (Tanpa login/bayar)', ep: 'Masukkan alamat emailmu', cb: 'Dapatkan Rute Seoul Saya', fc: 'Kstylemate · Panduan Gaya & Rute Belanja Seoul',
+        om: 'DAPATKAN RUTE PRIBADI', oc: 'Tinggalkan email untuk menerima rekomendasi toko, urutan jalan kaki, dan promo diskon. (Tanpa login/bayar)', ep: 'Masukkan alamat emailmu', cb: 'Dapatkan Rute Seoul Saya',
         st: { street: ['Street & Kasual', 'Hoodie, denim, sneakers'], minimal: ['Minimal & Rapi', 'Blazer, celana bahan'], vintage: ['Vintage & Pilihan', 'Item unik, indie'], acc: ['Tas & Aksesori', 'Kacamata, tas, perhiasan'], outdoor: ['Outdoor & Utilitas', 'Jaket, pakaian aktif'], feminine: ['Lembut & Chic', 'Rajut, gaun'] },
         ds: { seongdong: ['Area Seongsu', 'Flagship & tren'], mapo: ['Area Hongdae', 'Street & vintage'], jung: ['Area Myeongdong', 'SPA & bebas pajak'], gangnam: ['Area Garosugil', 'Kontemporer'], yongsan: ['Area Hannam', 'Showroom'], jongno: ['Area Ikseon', 'Kriya & retro'] },
         bd: ['Di bawah Rp600 rb', 'Rp600 rb – 1,7 jt', 'Rp1,7 – 3,5 jt', 'Rp3,5 – 5,8 jt', 'Rp5,8 – 11,5 jt', 'Di atas Rp11,5 jt'],
@@ -1075,7 +1087,6 @@
         hs: 'Saisissez votre style et nous recommandons des boutiques proches ou dans la zone choisie. Suivez votre parcours facilement et profitez de coupons de réduction.',
         hc: 'Créer mon itinéraire', hlk: 'Comment ça marche',
         lb: [['Zone ciblée', 'Proche ou Séoul'], ['Parcours & Temps', 'Style · Budget · Durée'], ['Coupon Réduction', 'Shopping malin']],
-        hint: 'Cliquez sur une carte pour la mettre devant',
         bm: 'EXPLORER PAR ZONE', bt: 'Choisissez une zone de Séoul pour démarrer', bs: 'Chaque zone offre une ambiance mode distincte. Cliquez pour préremplir ci-dessous.',
         sm: 'POURQUOI KSTYLEMATE', sh: 'Plutôt que d’alterner cartes et réseaux sociaux, recevez un parcours pensé pour vous', sl: 'Avec peu de temps pour magasiner, les cartes et avis remplis de publicités ne suffisent pas. Nous traçons votre itinéraire en un coup d’œil.',
         cs: [['Saisir le style souhaité', 'Décrivez librement vos envies ou sélectionnez parmi les options ci-dessous.'], ['Position ou choix de zone', 'Trouvez les rues proches via GPS ou choisissez directement une zone à Séoul.'], ['Carte · Durée · Coupon', 'Consultez les boutiques, l’ordre de visite et recevez un coupon de réduction.']],
@@ -1086,7 +1097,7 @@
         ct: 'Coupon Réduction du Parcours', csb: 'Obtenez un coupon pour acheter plus intelligemment.', bc: 'Obtenir le coupon', tl: 'CODE RÉDUCTION PILOTE', cp: ['Copier', 'Copié !'],
         mn: 'Aperçu : les boutiques, durées et coupons affichés sont des exemples. Les adresses vérifiées sont envoyées ci-dessous.', br: 'Recevoir ce parcours réel par e-mail ↓',
         pm: 'TRANSPARENCE', pf: 'Information vérifiée d’abord', pc: 'Kstylemate teste ce service à Séoul. Sources et dates de vérification seront affichées sans faux avis.',
-        om: 'RECEVOIR VOTRE PARCOURS', oc: 'Laissez votre e-mail pour recevoir boutiques adaptées, ordre de visite et réductions. (Sans compte ni paiement)', ep: 'Entrez votre adresse e-mail', cb: 'Recevoir mon parcours à Séoul', fc: 'Kstylemate · Guide Style & Shopping à Séoul',
+        om: 'RECEVOIR VOTRE PARCOURS', oc: 'Laissez votre e-mail pour recevoir boutiques adaptées, ordre de visite et réductions. (Sans compte ni paiement)', ep: 'Entrez votre adresse e-mail', cb: 'Recevoir mon parcours à Séoul',
         st: { street: ['Street & Casual', 'Hoodies, denim, baskets'], minimal: ['Minimal & Épuré', 'Blazers, pantalons'], vintage: ['Vintage & Sélection', 'Pièces uniques, indé'], acc: ['Sacs & Accessoires', 'Lunettes, sacs, bijoux'], outdoor: ['Outdoor & Technique', 'Vestes, coupes-vent'], feminine: ['Doux & Chic', 'Mailles, robes'] },
         ds: { seongdong: ['Zone Seongsu', 'Flagships & tendances'], mapo: ['Zone Hongdae', 'Street & vintage'], jung: ['Zone Myeongdong', 'SPA & détaxe'], gangnam: ['Zone Garosugil', 'Contemporain'], yongsan: ['Zone Hannam', 'Showrooms'], jongno: ['Zone Ikseon', 'Artisanat & rétro'] },
         bd: ['Moins de 35 €', '35 €–100 €', '100 €–200 €', '200 €–340 €', '340 €–680 €', '680 € et plus'],
@@ -1113,7 +1124,6 @@
         hs: 'Ingresa el estilo que buscas y te recomendaremos tiendas cerca de ti o en la zona elegida. Recibe una ruta práctica y compra con cupones de descuento.',
         hc: 'Crear mi ruta', hlk: 'Cómo funciona',
         lb: [['Zona ideal', 'Cerca o Seúl'], ['Ruta y tiempo', 'Estilo · Presupuesto · Hora'], ['Cupón Descuento', 'Compra inteligente']],
-        hint: 'Haz clic en una tarjeta para traerla al frente',
         bm: 'EXPLORA POR ZONA', bt: 'Elige una zona de Seúl para entrar directo a la ruta', bs: 'Cada zona de Seúl tiene un estilo y nivel de precios distinto. Haz clic para cargarlo abajo.',
         sm: 'POR QUÉ KSTYLEMATE', sh: 'En lugar de saltar entre mapas y redes, recibe una ruta pensada solo para ti', sl: 'Con tiempo limitado, los mapas y reseñas con publicidad no bastan para hallar tiendas acordes a tu presupuesto. Organizamos tus gustos en una ruta clara.',
         cs: [['Ingresa tu estilo', 'Escribe libremente la ropa o el estilo que buscas, o elige abajo.'], ['Ubicación o zona', 'Encuentra comercios cercanos con tu ubicación o elige una zona de Seúl.'], ['Mapa · Duración · Cupón', 'Revisa tiendas, orden de visita y caminata, y obtén un cupón de descuento.']],
@@ -1124,7 +1134,7 @@
         ct: 'Cupón de Descuento de la Ruta', csb: 'Emite un cupón para comprar de forma más inteligente.', bc: 'Obtener cupón', tl: 'CÓDIGO DE DESCUENTO PILOTO', cp: ['Copiar', '¡Copiado!'],
         mn: 'Aviso: las tiendas, tiempos y cupones son datos de ejemplo. Las rutas verificadas se envían por correo abajo.', br: 'Solicitar esta ruta real por correo ↓',
         pm: 'TRANSPARENCIA', pf: 'Información verificada primero', pc: 'Kstylemate está validando esta experiencia en Seúl. Mostraremos fuentes y fechas de revisión sin reseñas ficticias.',
-        om: 'RECIBE TU RUTA PERSONAL', oc: 'Deja tu correo y prepararemos tiendas acordes a tu estilo, orden a pie y descuentos. (Sin registro ni pago)', ep: 'Ingresa tu correo electrónico', cb: 'Recibir mi ruta en Seúl', fc: 'Kstylemate · Guía de Moda y Rutas en Seúl',
+        om: 'RECIBE TU RUTA PERSONAL', oc: 'Deja tu correo y prepararemos tiendas acordes a tu estilo, orden a pie y descuentos. (Sin registro ni pago)', ep: 'Ingresa tu correo electrónico', cb: 'Recibir mi ruta en Seúl',
         st: { street: ['Street & Casual', 'Sudaderas, denim, tenis'], minimal: ['Minimal & Pulcro', 'Blazers, pantalones'], vintage: ['Vintage & Archivo', 'Piezas únicas, indie'], acc: ['Bolsos & Accesorios', 'Gafas, bolsos, joyería'], outdoor: ['Outdoor & Técnico', 'Chaquetas, cortavientos'], feminine: ['Suave & Chic', 'Punto, vestidos'] },
         ds: { seongdong: ['Zona Seongsu', 'Flagships y tendencia'], mapo: ['Zona Hongdae', 'Street y vintage'], jung: ['Zona Myeongdong', 'SPA y tax-free'], gangnam: ['Zona Garosugil', 'Contemporáneo'], yongsan: ['Zona Hannam', 'Showrooms'], jongno: ['Zona Ikseon', 'Artesanía y retro'] },
         bd: ['Menos de 35 €', '35 €–100 €', '100 €–200 €', '200 €–340 €', '340 €–680 €', '680 € o más'],
@@ -1151,7 +1161,6 @@
         hs: 'Aradığınız stili yazın; bulunduğunuz yerin yakınındaki veya seçtiğiniz bölgedeki mağazaları önerelim. İndirim kuponlarıyla daha akıllı alışveriş yapın.',
         hc: 'Rotamı Oluştur', hlk: 'Nasıl çalışır',
         lb: [['Bölge Eşleştirme', 'Yakın veya Seul'], ['Rota & Süre', 'Stil · Bütçe · Zaman'], ['İndirim Kuponu', 'Akıllı Alışveriş']],
-        hint: 'Öne getirmek için karta tıklayın',
         bm: 'BÖLGELERE GÖRE KEŞFET', bt: 'Bir Seul bölgesi seçin ve rotaya geçin', bs: 'Seul’deki her bölge farklı bir moda ruhu sunar. Aşağıda önizlemek için tıklayın.',
         sm: 'NEDEN KSTYLEMATE', sh: 'Harita ve sosyal medya arasında gezmek yerine tek seferde size özel alışveriş rotası', sl: 'Sınırlı sürede alışveriş yaparken reklam dolu yorumlar ve haritalarla bütçenize uygun mağazayı bulmak zordur. Tercihlerinizi net bir yürüyüş rotasına dönüştürüyoruz.',
         cs: [['İstediğiniz stili girin', 'Aradığınız kıyafetleri özgürce yazın veya aşağıdaki seçeneklerden seçin.'], ['Konum veya bölge seçimi', 'Mevcut konumunuzla yakındaki mağazaları bulun ya da Seul’den bir bölge seçin.'], ['Harita · Süre · Kupon', 'Haritada mağaza sırasını, yürüme süresini görün ve indirim kuponu alın.']],
@@ -1162,7 +1171,7 @@
         ct: 'Rota İndirim Kuponu', csb: 'Daha akıllı alışveriş için kuponunuzu oluşturun.', bc: 'İndirim Kuponu Al', tl: 'PİLOT İNDİRİM KODU', cp: ['Kopyala', 'Kopyalandı!'],
         mn: 'Not: Buradaki mağazalar, süreler ve kuponlar örnek verilerdir. Doğrulanmış rotalar aşağıdan talep edildiğinde gönderilir.', br: 'Gerçek rotayı e-posta ile isteyin ↓',
         pm: 'ŞEFFAF BİLGİ', pf: 'Önce dürüst doğrulama', pc: 'Kstylemate bu deneyimi Seul’de test ediyor. Kaynaklar ve kontrol tarihleri açıkça paylaşılır; sahte yorum üretilmez.',
-        om: 'KİŞİSEL ROTANI AL', oc: 'E-postanızı bırakın; ekibimiz tarzınıza uygun mağazaları, yürüyüş sırasını ve indirimleri göndersin. (Giriş ve ödeme yok)', ep: 'E-posta adresinizi girin', cb: 'Seul Rotamı Al', fc: 'Kstylemate · Seul Stil & Alışveriş Rehberi',
+        om: 'KİŞİSEL ROTANI AL', oc: 'E-postanızı bırakın; ekibimiz tarzınıza uygun mağazaları, yürüyüş sırasını ve indirimleri göndersin. (Giriş ve ödeme yok)', ep: 'E-posta adresinizi girin', cb: 'Seul Rotamı Al',
         st: { street: ['Street & Günlük', 'Hoodie, denim, sneaker'], minimal: ['Minimal & Temiz', 'Blazer, pantolon'], vintage: ['Vintage & Seçki', 'Özel parçalar, indie'], acc: ['Çanta & Aksesuar', 'Gözlük, çanta, takı'], outdoor: ['Outdoor & Teknik', 'Ceket, rüzgarlık'], feminine: ['Yumuşak & Şık', 'Triko, elbise'] },
         ds: { seongdong: ['Seongsu Bölgesi', 'Amiral mağazalar'], mapo: ['Hongdae Bölgesi', 'Sokak & vintage'], jung: ['Myeongdong', 'SPA & vergisiz'], gangnam: ['Garosugil', 'Çağdaş moda'], yongsan: ['Hannam Bölgesi', 'Showroom'], jongno: ['Ikseon Bölgesi', 'El işi & retro'] },
         bd: ['1.300 ₺ altı', '1.300–3.800 ₺', '3.800–7.600 ₺', '7.600–13.000 ₺', '13.000–25.000 ₺', '25.000 ₺ üzeri'],
@@ -1189,7 +1198,6 @@
         hs: 'Inserisci lo stile che desideri e ti consiglieremo negozi vicino a te o nella zona scelta. Segui un itinerario comodo e acquista con i coupon sconto.',
         hc: 'Crea il mio percorso', hlk: 'Come funziona',
         lb: [['Zona ideale', 'Vicino o Seul'], ['Percorso & Tempo', 'Stile · Budget · Ore'], ['Coupon Sconto', 'Shopping smart']],
-        hint: 'Clicca su una card per portarla davanti',
         bm: 'ESPLORA PER ZONA', bt: 'Scegli una zona di Seul per iniziare subito', bs: 'Ogni zona di Seul ha un mood e una fascia di prezzo diversi. Clicca per caricarla sotto.',
         sm: 'PERCHÉ KSTYLEMATE', sh: 'Invece di saltare tra mappe e social, ottieni subito il percorso pensato per te', sl: 'Con poco tempo per fare shopping, mappe e recensioni piene di pubblicità non bastano. Organizziamo i tuoi gusti in un percorso chiaro.',
         cs: [['Inserisci il tuo stile', 'Scrivi liberamente i capi o il mood che cerchi, oppure scegli sotto.'], ['Posizione o scelta zona', 'Trova i negozi vicini con il GPS o seleziona direttamente una zona di Seul.'], ['Mappa · Durata · Coupon', 'Controlla tappe e tempo a piedi sulla mappa e ottieni un coupon sconto.']],
@@ -1200,7 +1208,7 @@
         ct: 'Coupon Sconto del Percorso', csb: 'Emetti un coupon per fare acquisti più intelligenti.', bc: 'Ottieni coupon sconto', tl: 'CODICE SCONTO PILOTA', cp: ['Copia', 'Copiato!'],
         mn: 'Nota: negozi, tempi e coupon sono dati di esempio. I percorsi verificati vengono inviati su richiesta qui sotto.', br: 'Richiedi questo percorso reale via e-mail ↓',
         pm: 'TRASPARENZA', pf: 'Informazioni verificate prima di tutto', pc: 'Kstylemate sta testando questo servizio a Seul. Fonti e orari di verifica saranno indicati chiaramente senza recensioni inventate.',
-        om: 'RICEVI IL TUO PERCORSO', oc: 'Lascia la tua e-mail per ricevere negozi su misura, ordine di visita e sconti. (Senza login né pagamento)', ep: 'Inserisci la tua e-mail', cb: 'Ricevi il percorso a Seul', fc: 'Kstylemate · Guida Stile & Shopping a Seul',
+        om: 'RICEVI IL TUO PERCORSO', oc: 'Lascia la tua e-mail per ricevere negozi su misura, ordine di visita e sconti. (Senza login né pagamento)', ep: 'Inserisci la tua e-mail', cb: 'Ricevi il percorso a Seul',
         st: { street: ['Street & Casual', 'Felpe, denim, sneakers'], minimal: ['Minimal & Pulito', 'Blazer, pantaloni'], vintage: ['Vintage & Ricerca', 'Pezzi unici, indie'], acc: ['Borse & Accessori', 'Occhiali, borse, gioielli'], outdoor: ['Outdoor & Tecnico', 'Giacche, antivento'], feminine: ['Morbido & Chic', 'Maglie, abiti'] },
         ds: { seongdong: ['Zona Seongsu', 'Flagship & trend'], mapo: ['Zona Hongdae', 'Street & vintage'], jung: ['Zona Myeongdong', 'SPA & tax-free'], gangnam: ['Zona Garosugil', 'Contemporaneo'], yongsan: ['Zona Hannam', 'Showroom'], jongno: ['Zona Ikseon', 'Artigianato & retro'] },
         bd: ['Meno di 35 €', '35 €–100 €', '100 €–200 €', '200 €–340 €', '340 €–680 €', 'Oltre 680 €'],
@@ -1227,7 +1235,6 @@
         hs: 'Gib deinen gesuchten Stil ein – wir empfehlen Stores in deiner Nähe oder Wunschgegend. Shoppe entspannt per Route und spare clever mit Rabatt-Coupons.',
         hc: 'Route erstellen', hlk: 'So funktioniert’s',
         lb: [['Orts-Match', 'Nähe oder Seoul'], ['Route & Dauer', 'Stil · Budget · Zeit'], ['Rabatt-Coupon', 'Clever shoppen']],
-        hint: 'Karte anklicken, um sie nach vorn zu holen',
         bm: 'NACH GEGEND ENTDECKEN', bt: 'Wähle eine Gegend in Seoul und starte direkt', bs: 'Jede Gegend in Seoul hat eine eigene Mode-Atmosphäre. Zum Übernehmen anklicken.',
         sm: 'WARUM KSTYLEMATE', sh: 'Statt zwischen Karten und Social Media zu springen: deine persönliche Route auf einen Blick', sl: 'Bei knapper Shopping-Zeit helfen Karten und werbelastige Bewertungen kaum. Wir bündeln deinen Geschmack in einer klaren Laufroute.',
         cs: [['Wunschstil eingeben', 'Schreibe frei auf, was du suchst, oder wähle unten passende Stil-Optionen.'], ['Standort oder Gegend wählen', 'Finde per GPS nahe Shops oder wähle eine Wunschgegend in Seoul.'], ['Karte · Dauer · Coupon', 'Prüfe Reihenfolge samt Gehzeit auf der Karte und hol dir deinen Rabatt-Coupon.']],
@@ -1238,7 +1245,7 @@
         ct: 'Routen-Rabatt-Coupon', csb: 'Stelle einen Coupon aus und shoppe noch cleverer.', bc: 'Rabatt-Coupon ausstellen', tl: 'PILOT-RABATTCODE', cp: ['Kopieren', 'Kopiert!'],
         mn: 'Hinweis: Stores, Gehzeiten und Coupons sind Beispieldaten. Geprüfte Routen senden wir nach Anfrage unten.', br: 'Echte Route per E-Mail anfordern ↓',
         pm: 'TRANSPARENZ', pf: 'Ehrliche Angaben zuerst', pc: 'Kstylemate testet dieses Angebot derzeit in Seoul. Quellen und Prüfzeitpunkte werden offen gezeigt – ohne erfundene Bewertungen.',
-        om: 'DEINE ROUTE ERHALTEN', oc: 'Hinterlasse deine E-Mail für passende Store-Tipps, eine Laufreihenfolge und Rabatte. (Ohne Login & Zahlung)', ep: 'E-Mail-Adresse eingeben', cb: 'Meine Seoul-Route erhalten', fc: 'Kstylemate · Seoul Style & Shopping-Guide',
+        om: 'DEINE ROUTE ERHALTEN', oc: 'Hinterlasse deine E-Mail für passende Store-Tipps, eine Laufreihenfolge und Rabatte. (Ohne Login & Zahlung)', ep: 'E-Mail-Adresse eingeben', cb: 'Meine Seoul-Route erhalten',
         st: { street: ['Street & Casual', 'Hoodies, Denim, Sneaker'], minimal: ['Minimal & Clean', 'Blazer, Stoffhosen'], vintage: ['Vintage & Archiv', 'Einzelstücke, Indie'], acc: ['Taschen & Accessoires', 'Brillen, Taschen, Schmuck'], outdoor: ['Outdoor & Utility', 'Jacken, Funktionsmode'], feminine: ['Soft & Chic', 'Strick, Kleider'] },
         ds: { seongdong: ['Seongsu-Gegend', 'Flagships & Trends'], mapo: ['Hongdae-Gegend', 'Street & Vintage'], jung: ['Myeongdong-Gegend', 'SPA & Tax-free'], gangnam: ['Garosugil-Gegend', 'Contemporary'], yongsan: ['Hannam-Gegend', 'Showrooms'], jongno: ['Ikseon-Gegend', 'Handwerk & Retro'] },
         bd: ['Unter 35 €', '35 €–100 €', '100 €–200 €', '200 €–340 €', '340 €–680 €', 'Ab 680 €'],
@@ -1265,7 +1272,6 @@
         hs: 'Wpisz szukany styl, a polecimy sklepy blisko Ciebie lub w wybranej okolicy. Odbierz wygodną trasę i kupuj sprytniej z kuponami rabatowymi.',
         hc: 'Utwórz trasę', hlk: 'Jak to działa',
         lb: [['Dopasowanie strefy', 'Blisko lub Seul'], ['Trasa i czas', 'Styl · Budżet · Czas'], ['Kupon Rabatowy', 'Sprytne zakupy']],
-        hint: 'Kliknij kartę, aby wysunąć ją na przód',
         bm: 'ODKRYWAJ OKOLICE SEULU', bt: 'Wybierz okolicę Seulu i przejdź do trasy', bs: 'Każda część Seulu ma inny klimat mody i przedział cenowy. Kliknij, aby użyć poniżej.',
         sm: 'DLACZEGO KSTYLEMATE', sh: 'Zamiast szukać między mapami a social mediami, otrzymaj trasę stworzoną dla Ciebie', sl: 'Przy ograniczonym czasie na zakupy mapy i pełne reklam opinie nie ułatwiają znalezienia sklepów pod Twój budżet. Układamy Twój gust w przejrzystą trasę.',
         cs: [['Wpisz szukany styl', 'Opisz własnymi słowami szukane rzeczy lub wybierz opcje stylu poniżej.'], ['Lokalizacja lub wybór okolicy', 'Znajdź pobliskie sklepy dzięki GPS lub wybierz okolicę w Seulu ręcznie.'], ['Mapa · Czas · Kupon', 'Sprawdź kolejność sklepów, czas spaceru na mapie i odbierz kupon rabatowy.']],
@@ -1276,7 +1282,7 @@
         ct: 'Kupon Rabatowy Trasy', csb: 'Wydaj kupon, aby kupować jeszcze sprytniej.', bc: 'Odbierz kupon rabatowy', tl: 'PILOTAŻOWY KOD RABATOWY', cp: ['Kopiuj', 'Skopiowano!'],
         mn: 'Uwaga: sklepy, czasy i kupony są przykładowymi danymi. Zweryfikowane trasy wysyłamy po zgłoszeniu poniżej.', br: 'Poproś o prawdziwą trasę na e-mail ↓',
         pm: 'PRZEJRZYSTOŚĆ', pf: 'Najpierw uczciwe informacje', pc: 'Kstylemate testuje obecnie tę trasę w Seulu. Źródła i daty sprawdzenia będą jawne — nie publikujemy zmyślonych opinii.',
-        om: 'ODBIERZ WŁASNĄ TRASĘ', oc: 'Zostaw e-mail, a nasz zespół przygotuje sklepy pasujące do stylu, kolejność zwiedzania i rabaty. (Bez logowania i opłat)', ep: 'Wpisz adres e-mail', cb: 'Odbierz moją trasę w Seulu', fc: 'Kstylemate · Przewodnik Stylu i Tras w Seulu',
+        om: 'ODBIERZ WŁASNĄ TRASĘ', oc: 'Zostaw e-mail, a nasz zespół przygotuje sklepy pasujące do stylu, kolejność zwiedzania i rabaty. (Bez logowania i opłat)', ep: 'Wpisz adres e-mail', cb: 'Odbierz moją trasę w Seulu',
         st: { street: ['Street & Casual', 'Bluzy, denim, sneakersy'], minimal: ['Minimal & Czysty', 'Marynarki, spodnie'], vintage: ['Vintage & Archiwum', 'Unikaty, marki indie'], acc: ['Torby & Akcesoria', 'Okulary, torby, biżuteria'], outdoor: ['Outdoor & Technika', 'Kurtki, wiatrówki'], feminine: ['Delikatny & Szyk', 'Dzianiny, sukienki'] },
         ds: { seongdong: ['Okolica Seongsu', 'Flagshipy i trendy'], mapo: ['Okolica Hongdae', 'Street i vintage'], jung: ['Okolica Myeongdong', 'SPA i tax-free'], gangnam: ['Okolica Garosugil', 'Moda współczesna'], yongsan: ['Okolica Hannam', 'Showroomy'], jongno: ['Okolica Ikseon', 'Rzemiosło i retro'] },
         bd: ['Do 150 zł', '150–430 zł', '430–880 zł', '880–1 450 zł', '1 450–2 900 zł', 'Powyżej 2 900 zł'],
@@ -1438,7 +1444,6 @@
         lb1Title: d.lb[0][0], lb1Sub: d.lb[0][1],
         lb2Title: d.lb[1][0], lb2Sub: d.lb[1][1],
         lb3Title: d.lb[2][0], lb3Sub: d.lb[2][1],
-        cardClickHint: d.hint,
         bandMicro: d.bm, bandTitle: d.bt, bandSub: d.bs,
         storyMicro: d.sm, storyHeading: d.sh, storyLead: d.sl,
         cell1Title: d.cs[0][0], cell1Desc: d.cs[0][1],
@@ -1452,7 +1457,7 @@
         couponTitle: d.ct, couponSub: d.csb, btnCoupon: d.bc,
         ticketLabel: d.tl, btnCopy: d.cp[0], mapNotice: d.mn, btnBridge: d.br,
         proofMicro: d.pm, proofTitle: d.pf, proofCopy: d.pc,
-        offerMicro: d.om, offerCopy: d.oc, ctaBtn: d.cb, footerCopy: d.fc
+        offerMicro: d.om, offerCopy: d.oc, ctaBtn: d.cb
       };
 
       document.querySelectorAll('.header-nav .nav-link').forEach((el, i) => {
@@ -1548,7 +1553,7 @@
           if (entry.isIntersecting) entry.target.classList.add('is-visible');
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.15 }
     );
     document.querySelectorAll('.reveal-block').forEach((el) => revealObs.observe(el));
 
